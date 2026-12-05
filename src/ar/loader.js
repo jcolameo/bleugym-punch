@@ -3,7 +3,15 @@
 
 import { registerPunchGame } from './punch-game.js';
 
-const SCRIPTS = ['vendor/ar/aframe.min.js', 'vendor/ar/aframe-ar.js'];
+// AR-Backend: Standard AR.js + HIRO. SPIKE: ?ar=mindar → Bild-Tracking (MindAR) auf spike/targets/<target>.mind
+const params = new URLSearchParams(location.search);
+export const BACKEND = params.get('ar') === 'mindar' ? 'mindar' : 'arjs';
+const TARGET = /^[a-z0-9-]{1,40}$/.test(params.get('target') || '') ? params.get('target') : 'gloves-qr';
+
+const SCRIPTS = {
+  arjs: ['vendor/ar/aframe.min.js', 'vendor/ar/aframe-ar.js'],
+  mindar: ['vendor/aframe-1.5/aframe.min.js', 'vendor/mindar/mindar-image-aframe.prod.js'],
+}[BACKEND];
 let preloadPromise = null;
 
 function loadScript(src) {
@@ -43,7 +51,7 @@ async function cameraErrorKind() {
   return 'camera_failed';
 }
 
-const SCENE_HTML = `
+const ARJS_SCENE = `
 <a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
   loading-screen="enabled: false"
   renderer="antialias: true; alpha: true; colorManagement: true"
@@ -56,6 +64,26 @@ const SCENE_HTML = `
   <a-entity camera></a-entity>
 </a-scene>`;
 
+const MINDAR_SCENE = `
+<div id="ar-root">
+<a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+  loading-screen="enabled: false" color-space="sRGB"
+  renderer="antialias: true; alpha: true; colorManagement: true"
+  mindar-image="imageTargetSrc: spike/targets/${TARGET}.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001"
+  punch-game>
+  <a-entity light="type: ambient; color: #fff; intensity: 0.9"></a-entity>
+  <a-entity light="type: directional; color: #fff; intensity: 1.2" position="0.5 1 1"></a-entity>
+  <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
+  <a-entity mindar-image-target="targetIndex: 0"></a-entity>
+</a-scene>
+</div>`;
+
+// MindAR: Bild liegt in der xy-Ebene (kein Drehen), 1 Einheit = Bildbreite; Sack etwas kleiner, über den Handschuhen
+const PUNCH_OPTS = {
+  arjs: {},
+  mindar: { anchor: '[mindar-image-target]', found: 'targetFound', lost: 'targetLost', rotateX: 0, scale: 0.8, offsetY: -0.1 },
+}[BACKEND];
+
 /**
  * Fügt die Szene ein (startet die Kamera).
  * handlers: { onCameraReady, onCameraError(kind), onMarker(found), onImpact(side) }
@@ -67,7 +95,26 @@ export async function mount(handlers) {
     return null;
   }
   await preload();
-  registerPunchGame(window.AFRAME);
+  registerPunchGame(window.AFRAME, PUNCH_OPTS);
+  return BACKEND === 'mindar' ? mountMindar(handlers) : mountArjs(handlers);
+}
+
+async function mountMindar(handlers) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = MINDAR_SCENE.trim();
+  const root = tpl.content.firstElementChild;
+  document.body.prepend(root);
+  const scene = root.querySelector('a-scene');
+  await new Promise(r => (scene.hasLoaded ? r() : scene.addEventListener('loaded', r, { once: true })));
+  scene.addEventListener('arReady', () => handlers.onCameraReady(), { once: true });
+  scene.addEventListener('arError', async () => handlers.onCameraError(await cameraErrorKind()), { once: true });
+  const game = scene.components['punch-game'];
+  game.setCallbacks({ onMarker: handlers.onMarker, onImpact: handlers.onImpact });
+  scene.systems['mindar-image-system'].start(); // startet Kamera + Tracking
+  return game;
+}
+
+async function mountArjs(handlers) {
 
   window.addEventListener('camera-error', async () => handlers.onCameraError(await cameraErrorKind()), { once: true });
   window.addEventListener('arjs-video-loaded', () => {
@@ -78,7 +125,7 @@ export async function mount(handlers) {
   window.addEventListener('orientationchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 400));
 
   const tpl = document.createElement('template');
-  tpl.innerHTML = SCENE_HTML.trim();
+  tpl.innerHTML = ARJS_SCENE.trim();
   const scene = tpl.content.firstElementChild;
   // Wie im Prototyp direkt in <body>: AR.js berechnet Video-/Canvas-Grösse relativ zum Fenster
   document.body.prepend(scene);

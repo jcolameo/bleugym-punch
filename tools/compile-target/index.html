@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marker-Compiler</title>
+<style>
+  body { margin: 0; padding: 16px; background: #000; color: #fff; font: 16px/1.4 Helvetica, Arial, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  #wrap { position: relative; display: inline-block; }
+  #wrap img { display: block; max-width: 100%; }
+  #pts { position: absolute; inset: 0; width: 100%; height: 100%; }
+  pre { background: #224d52; padding: 12px; border-radius: 5px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Bild → MindAR-Marker</h1>
+<pre id="log">lädt …</pre>
+<div id="wrap"><img id="img" alt="Marker-Bild"><canvas id="pts"></canvas></div>
+<script type="module">
+import { Compiler } from './mindar-image.prod.js';
+
+const q = new URLSearchParams(location.search);
+const src = q.get('img'), name = q.get('name') || 'target';
+const log = t => { document.getElementById('log').textContent = t; window.__compileLog = t; };
+const img = document.getElementById('img');
+
+img.src = '/' + src;
+await img.decode();
+log(`Bild ${img.naturalWidth}×${img.naturalHeight} px – kompiliere …`);
+
+const compiler = new Compiler();
+const t0 = performance.now();
+const data = await compiler.compileImageTargets([img], p => log(`kompiliere … ${p.toFixed(0)} %`));
+const secs = ((performance.now() - t0) / 1000).toFixed(1);
+
+// Qualität: Anzahl Merkmalspunkte (Matching = Wiedererkennen, Tracking = Festhalten)
+const t = data[0];
+const matching = t.matchingData.map(m => m.maximaPoints.length + m.minimaPoints.length);
+const tracking = t.trackingData.map(d => d.points.length);
+const totalMatch = matching.reduce((a, b) => a + b, 0);
+
+// Merkmalspunkte der grössten Stufe einzeichnen
+const c = document.getElementById('pts');
+c.width = img.naturalWidth; c.height = img.naturalHeight;
+const g = c.getContext('2d');
+const m0 = t.matchingData[0];
+const sx = img.naturalWidth / m0.width, sy = img.naturalHeight / m0.height;
+g.fillStyle = '#70dcbe';
+for (const p of [...m0.maximaPoints, ...m0.minimaPoints]) g.fillRect(p.x * sx - 2, p.y * sy - 2, 4, 4);
+
+const buf = await compiler.exportData();
+const res = await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: buf });
+
+log([
+  `Bild: ${src} (${img.naturalWidth}×${img.naturalHeight})`,
+  `Dauer: ${secs} s`,
+  `Wiedererkennungs-Punkte pro Stufe: ${matching.join(', ')}  (gesamt ${totalMatch})`,
+  `Tracking-Punkte pro Stufe: ${tracking.join(', ')}`,
+  `Marker-Datei: ${buf.byteLength} Bytes → ${res.ok ? 'gespeichert als spike/targets/' + name + '.mind' : 'FEHLER beim Speichern'}`,
+  '',
+  'Faustregel: > 100 Wiedererkennungs-Punkte in Stufe 1, gleichmässig verteilt = gut erkennbar.',
+].join('\n'));
+window.__compileDone = { totalMatch, matching, tracking, bytes: buf.byteLength, saved: res.ok };
+</script>
+</body>
+</html>

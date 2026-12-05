@@ -7,18 +7,25 @@ import { REST, stepPendulum, applyImpulse } from '../logic/physics.js';
 const BRAND = { black: 0x0b0b0b, petrol: 0x224d52, mint: 0x70dcbe, white: 0xf4f4f4, metal: 0x9a9a9a };
 const PIVOT = { x: 0, y: 1.1, z: 0.62 };
 
-export function registerPunchGame(AFRAME) {
+/**
+ * opts (alle optional, Standard = AR.js mit HIRO-Marker):
+ *   anchor:   CSS-Selektor des Anker-Elements        ('a-marker' | '[mindar-image-target]')
+ *   found / lost: Event-Namen am Anker               ('markerFound'/'markerLost' | 'targetFound'/'targetLost')
+ *   rotateX:  Drehung des Inhalts (AR.js-Marker liegt in der xz-Ebene → -π/2; MindAR-Bild in xy → 0)
+ *   scale, offsetY: Grösse/Lage relativ zum Anker (1 = Markerbreite)
+ */
+export function registerPunchGame(AFRAME, opts = {}) {
   if (AFRAME.components['punch-game']) return;
   const THREE = AFRAME.THREE;
+  const o = { anchor: 'a-marker', found: 'markerFound', lost: 'markerLost', rotateX: -Math.PI / 2, scale: 1, offsetY: 0, ...opts };
 
   AFRAME.registerComponent('punch-game', {
     init() {
-      this.marker = this.el.querySelector('a-marker');
-      this.camEl = this.el.querySelector('[camera]');
+      this.marker = this.el.querySelector(o.anchor);
       this.callbacks = { onImpact: () => {}, onMarker: () => {} };
       this.ready = false;
-      this.marker.addEventListener('markerFound', () => this.callbacks.onMarker(true));
-      this.marker.addEventListener('markerLost', () => this.callbacks.onMarker(false));
+      this.marker.addEventListener(o.found, () => this.callbacks.onMarker(true));
+      this.marker.addEventListener(o.lost, () => this.callbacks.onMarker(false));
       if (this.el.hasLoaded) this.build(); else this.el.addEventListener('loaded', () => this.build());
     },
 
@@ -26,8 +33,12 @@ export function registerPunchGame(AFRAME) {
 
     build() {
       // Inhalt wie an einer Wand: x rechts, y oben, z zum Spieler (Marker auf Bildschirm/Poster/Shirt)
+      // Kamera erst nach "loaded" sicher verfügbar (a-camera hat kein [camera]-Attribut im DOM)
+      this.camEl = this.el.camera?.el || this.el.querySelector('[camera]');
       this.content = new THREE.Group();
-      this.content.rotation.set(-Math.PI / 2, 0, 0);
+      this.content.rotation.set(o.rotateX, 0, 0);
+      this.content.scale.setScalar(o.scale);
+      this.content.position.y = o.offsetY;
       this.marker.object3D.add(this.content);
       this.buildBag();
       this.buildGloves();
@@ -71,7 +82,8 @@ export function registerPunchGame(AFRAME) {
 
       // Schriftzug (Platzhalter bis Logo-Datei vorliegt, research R11)
       const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+      const tex = new THREE.CanvasTexture(c);
+      if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace; else tex.encoding = THREE.sRGBEncoding;
       const draw = () => {
         const g = c.getContext('2d');
         g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, 512, 128);
@@ -138,18 +150,25 @@ export function registerPunchGame(AFRAME) {
       const dt = Math.min(0.05, (dms || 16) / 1000);
 
       // Sichtfeld aus der Projektionsmatrix (AR.js setzt sie), damit die Handschuhe unten im Bild sitzen
-      const e = this.el.camera ? this.el.camera.projectionMatrix.elements : null;
-      const D = 1.0;
-      const halfH = e && e[5] ? D / Math.abs(e[5]) : 0.6;
-      const halfW = e && e[0] ? D / Math.abs(e[0]) : 0.35;
-      const s = Math.min(3, Math.max(1.2, Math.min(halfW, halfH) * 3.4));
+      const cam = this.el.camera;
+      const e = cam ? cam.projectionMatrix.elements : null;
+      // Einheit u: AR.js rechnet in "Metern" (near 0.1 → u=1), MindAR in Bildpixeln (near 10 → u=20).
+      // Die Handschuhe müssen hinter der vorderen Sichtgrenze (near) liegen, sonst werden sie weggeschnitten.
+      const u = cam && cam.near > 0.5 ? cam.near * 2 : 1;
+      const D = u;
+      const halfH = e && e[5] ? D / Math.abs(e[5]) : 0.6 * u;
+      const halfW = e && e[0] ? D / Math.abs(e[0]) : 0.35 * u;
+      // Grösse relativ zur sichtbaren Bildbreite. AR.js: wie im Prototyp mit Grenzen 1.2–3.
+      // MindAR hat ein viel engeren Sichtwinkel; dort würde die Untergrenze die Handschuhe riesig machen.
+      const raw = Math.min(halfW, halfH) * 3.4;
+      const s = u === 1 ? Math.min(3, Math.max(1.2, raw)) : raw;
       for (const gl of Object.values(this.gloves)) {
         gl.g.scale.setScalar(s);
         const rx = gl.sx * halfW * 0.55, ry = -halfH * 0.78, rz = -D;
         if (gl.t >= 0) {
           gl.t += dt / 0.22;
           const k = Math.sin(Math.min(1, gl.t) * Math.PI);
-          gl.g.position.set(rx * (1 - k * 0.85), ry + k * halfH * 0.45, rz - k * 0.9);
+          gl.g.position.set(rx * (1 - k * 0.85), ry + k * halfH * 0.45, rz - k * 0.9 * u);
           gl.g.rotation.set(0.25 - k * 0.3, -gl.sx * 0.25 * (1 - k), gl.sx * 0.2 * (1 - k));
           if (!gl.hit && gl.t >= 0.5) { gl.hit = true; this.callbacks.onImpact(gl.side); }
           if (gl.t >= 1) gl.t = -1;

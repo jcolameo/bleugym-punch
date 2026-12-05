@@ -284,3 +284,9 @@ html.ar body {
 
 /* Programmatischer Fokus auf Überschriften: kein Rahmen */
 [tabindex="-1"]:focus { outline: none; }
+
+/* SPIKE Bild-Tracking (MindAR): Video + Szene in einem festen Vollbild-Container */
+#ar-root { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+#ar-root a-scene { width: 100%; height: 100%; }
+/* Eingebaute A-Frame/MindAR-Bedienelemente (Vollbild/VR/AR-Knopf, Scan-Overlay) nie zeigen */
+.a-enter-vr, .a-enter-ar, .a-orientation-modal, .mindar-ui-overlay { display: none !important; }

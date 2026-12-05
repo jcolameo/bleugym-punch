@@ -39,7 +39,7 @@ import gzip, mimetypes, posixpath, urllib.parse
 
 # Nur diese Dateien/Ordner sind im WLAN erreichbar. Alles andere (key.pem, docs/, .git/, specs/ …) → 404.
 PUBLIC_FILES = {"index.html", "marker.html"}
-PUBLIC_DIRS = ("src/", "styles/", "vendor/")
+PUBLIC_DIRS = ("src/", "styles/", "vendor/", "spike/")  # spike/: nur auf Branch spike/image-tracking
 
 def is_public(url_path):
     p = posixpath.normpath(urllib.parse.unquote(url_path.split("?", 1)[0].split("#", 1)[0])).lstrip("/")

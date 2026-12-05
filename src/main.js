@@ -28,7 +28,34 @@ const ui = createScreens({
   onLinkClick: () => {},
 });
 
+// SPIKE ?debug=1: Messwerte fürs Bild-Tracking (Zeit bis erkannt, Verluste, Anteil sichtbar)
+const debug = new URLSearchParams(location.search).get('debug') === '1' ? (() => {
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;left:8px;top:64px;z-index:30;margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#70dcbe;font:12px/1.3 monospace;border-radius:5px;pointer-events:none';
+  document.body.appendChild(el);
+  const d = { camAt: 0, firstAt: 0, found: 0, lost: 0, visibleMs: 0, since: 0, visible: false };
+  return {
+    on(e) {
+      const t = e.now ?? now();
+      if (e.type === 'CAMERA_READY') d.camAt = t;
+      if (e.type === 'MARKER_FOUND' && !d.visible) { d.visible = true; d.found++; d.since = t; if (!d.firstAt) d.firstAt = t; }
+      if (e.type === 'MARKER_LOST' && d.visible) { d.visible = false; d.lost++; d.visibleMs += t - d.since; }
+    },
+    draw() {
+      const t = now(), run = d.camAt ? t - d.camAt : 0;
+      const vis = d.visibleMs + (d.visible ? t - d.since : 0);
+      el.textContent = [
+        `erkannt nach: ${d.firstAt ? ((d.firstAt - d.camAt) / 1000).toFixed(1) + ' s' : '–'}`,
+        `gefunden/verloren: ${d.found}/${d.lost}`,
+        `sichtbar: ${run ? Math.round(100 * vis / run) : 0} %`,
+        `jetzt: ${d.visible ? 'ERKANNT' : 'sucht'}`,
+      ].join('\n');
+    },
+  };
+})() : null;
+
 function dispatch(event) {
+  debug?.on(event);
   const prev = state;
   state = reduce(state, event);
   if (state === prev) return;
@@ -98,6 +125,7 @@ attachInput({
 // Zeit-Takt für Timeouts (kein Marker, Grace-Zeit)
 (function loop() {
   const t = now();
+  debug?.draw();
   if (state.phase === 'searching' || state.phase === 'ready') dispatch({ type: 'TICK', now: t });
   if (state.phase === 'searching' || state.phase === 'ready' || state.phase === 'punching') ui.showTime(timeLeft(state, t));
   requestAnimationFrame(loop);
