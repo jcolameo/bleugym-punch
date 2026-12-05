@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BleuGym Punch</title>
+<style>
+  :root{
+    --red:#e3262f; --gold:#ffc23d; --ink:#0d0f14; --panel:rgba(10,12,18,.62); --fg:#fff;
+    --display:Impact,'Haettenschweiler','Arial Narrow Bold','Arial Black',sans-serif; --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:var(--body);
+    touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  body.nocam{background:radial-gradient(ellipse at 50% 30%,#3a2f2a 0%,#16110f 60%,#0b0908 100%)}
+  #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  #gl{position:fixed;inset:0;z-index:1;display:block}
+  #flash{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(255,240,200,.55),rgba(255,80,40,0) 60%);opacity:0;transition:opacity .25s}
+  .hud{position:fixed;z-index:3;pointer-events:none}
+  #top{top:calc(env(safe-area-inset-top,0px) + 10px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+    display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .stat{background:var(--panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:12px;padding:6px 12px;min-width:76px}
+  .stat small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+  .stat b{font-family:var(--display);font-size:26px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.1}
+  #timer b{color:var(--gold)}
+  #power{left:0;right:0;top:30%;text-align:center;font-family:var(--display);font-size:96px;line-height:1;
+    color:var(--gold);text-shadow:0 4px 0 #8a1a10,0 0 30px rgba(255,120,40,.6);opacity:0;transform:scale(.6)}
+  #power.show{animation:pop .9s ease-out forwards}
+  #power span{display:block;font-size:20px;letter-spacing:.2em;color:#fff;text-shadow:0 2px 6px #000}
+  @keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+  #meter{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(70vw,300px);height:10px;border-radius:6px;background:var(--panel);overflow:hidden}
+  #meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd16b,var(--gold),var(--red));transition:width .15s}
+  #bar{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(12px,env(safe-area-inset-left,0px));
+    display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  #bar button{font:600 12px var(--body);color:#fff;background:var(--panel);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 12px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #bar button.on{background:var(--red);border-color:var(--red)}
+  #hint{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);text-align:center;font-size:12px;opacity:.75;text-shadow:0 1px 3px #000}
+  #miss{left:0;right:0;top:42%;text-align:center;font-family:var(--display);font-size:34px;color:#fff;opacity:0;transition:opacity .2s;text-shadow:0 2px 8px #000}
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(ellipse at 50% 20%,#2a1214 0%,#0d0f14 70%)}
+  .card{max-width:380px;text-align:center}
+  .card h1{font-family:var(--display);font-weight:400;font-size:56px;line-height:.95;margin:0 0 6px;letter-spacing:.01em}
+  .card h1 em{font-style:normal;color:var(--red)}
+  .card p{opacity:.8;line-height:1.5;font-size:14px;margin:8px 0}
+  .card ul{text-align:left;font-size:14px;line-height:1.55;padding-left:18px;opacity:.9}
+  .big{font:800 18px var(--body);color:#fff;background:var(--red);border:0;border-radius:14px;padding:16px 28px;margin-top:14px;width:100%;
+    box-shadow:0 6px 0 #8a1218}
+  .big:active{transform:translateY(3px);box-shadow:0 3px 0 #8a1218}
+  #result .score{font-family:var(--display);font-size:88px;color:var(--gold);line-height:1}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+<div id="flash"></div>
+
+<div class="hud" id="top">
+  <div class="stat"><small>Score</small><b id="total">0</b></div>
+  <div class="stat" id="timer" hidden><small>Zeit</small><b id="time">30</b></div>
+  <div class="stat" style="text-align:right"><small>Bester Schlag</small><b id="best">0</b></div>
+</div>
+<div class="hud" id="power"></div>
+<div class="hud" id="miss">DANEBEN</div>
+<div class="hud" id="hint">Wische nach oben = Schlag · Handy nach vorne stossen = Schlag</div>
+<div class="hud" id="meter"><i></i></div>
+
+<div id="bar">
+  <button id="bTarget">🥊 Boxautomat</button>
+  <button id="bShake" class="on">Schütteln: an</button>
+  <button id="bSens">Empf.: mittel</button>
+  <button id="bRound">30s-Runde</button>
+  <button id="bCal">Ausrichten</button>
+</div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h1>BLEUGYM<br><em>PUNCH</em></h1>
+    <p>AR-Boxprototyp. Du siehst durch die Kamera, deine Handschuhe sind unten im Bild.</p>
+    <ul>
+      <li><b>Touch:</b> links oder rechts nach oben wischen. Je schneller, desto härter.</li>
+      <li><b>Sensor:</b> Handy halten und kräftig nach vorne stossen. Die Beschleunigung ergibt die Schlagkraft.</li>
+      <li><b>Umschauen:</b> Handy drehen, der Boxsack bleibt im Raum stehen.</li>
+    </ul>
+    <button class="big" id="go" disabled style="opacity:.6">Lädt …</button>
+    <p style="font-size:12px;opacity:.6">Erlaube Kamera und Bewegungssensoren, wenn danach gefragt wird.</p>
+  </div>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="card">
+    <p style="letter-spacing:.2em;text-transform:uppercase;font-size:12px">Rundenergebnis</p>
+    <div class="score" id="rScore">0</div>
+    <p id="rInfo"></p>
+    <button class="big" id="again">Nochmal</button>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+{ const b=document.getElementById('go'); b.disabled=false; b.style.opacity=''; b.textContent='Starten'; }
+
+/* ---------- Renderer / Szene ---------- */
+const renderer = new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x000000,0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(65,1,0.01,50);
+scene.add(camera);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x553322,1.2));
+const sun = new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(1.5,3,1.5); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
+const camLight = new THREE.PointLight(0xffeedd,1.5,3); camera.add(camLight);
+
+function resize(){
+  renderer.setSize(innerWidth,innerHeight,false);
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+const FLOOR = -1.35;            // Boden relativ zur Handyhöhe
+const TARGET_POS = new THREE.Vector3(0,0,-1.5);
+
+/* Bodenschatten */
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5,40),
+  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));
+shadow.rotation.x = -Math.PI/2; shadow.position.set(TARGET_POS.x,FLOOR+0.002,TARGET_POS.z);
+scene.add(shadow);
+
+/* ---------- Boxsack ---------- */
+const bag = new THREE.Group();          // Pivot = Aufhängepunkt
+const BAG_TOP = 1.05;
+bag.position.set(TARGET_POS.x,BAG_TOP,TARGET_POS.z);
+scene.add(bag);
+{
+  const leather = new THREE.MeshStandardMaterial({color:0x1b3f8f,roughness:.55,metalness:.05});
+  const band = new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.6});
+  const metal = new THREE.MeshStandardMaterial({color:0x999999,metalness:.9,roughness:.3});
+  const L = 1.0, R = 0.19, chain = 0.45;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(R,R*.97,L,40),leather);
+  body.position.y = -chain - L/2; body.castShadow = true; bag.add(body);
+  const capT = new THREE.Mesh(new THREE.SphereGeometry(R,40,12,0,Math.PI*2,0,Math.PI/2),leather);
+  capT.scale.y=.25; capT.position.y = -chain; bag.add(capT);
+  const capB = capT.clone(); capB.rotation.x=Math.PI; capB.position.y = -chain-L; bag.add(capB);
+  for(const y of [-chain-0.18,-chain-L+0.18]){
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(R*1.01,R*1.01,0.05,40),band); b.position.y=y; bag.add(b);
+  }
+  // Logo-Band
+  const c = document.createElement('canvas'); c.width=512; c.height=128;
+  const g = c.getContext('2d'); g.fillStyle='#1b3f8f'; g.fillRect(0,0,512,128);
+  g.fillStyle='#fff'; g.font='bold 76px Impact, Arial Black, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText('BLEUGYM',256,68);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const logo = new THREE.Mesh(new THREE.CylinderGeometry(R*1.005,R*1.005,0.22,40,1,true,-Math.PI*0.45,Math.PI*0.9),
+    new THREE.MeshStandardMaterial({map:tex,roughness:.6}));
+  logo.position.y = -chain - L*0.42; logo.rotation.y = Math.PI; bag.add(logo);
+  // Ketten
+  for(let i=0;i<4;i++){
+    const a = i*Math.PI/2+Math.PI/4;
+    const p = new THREE.Vector3(Math.cos(a)*R*.8,-chain,Math.sin(a)*R*.8);
+    const len = p.length();
+    const ch = new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,len,6),metal);
+    ch.position.copy(p).multiplyScalar(.5);
+    ch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().normalize().negate());
+    bag.add(ch);
+  }
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(.035,.008,8,20),metal); bag.add(hook);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.2,8),metal);
+  rod.position.set(TARGET_POS.x,BAG_TOP+0.6,TARGET_POS.z); scene.add(rod); bag.userData.rod = rod;
+}
+bag.userData.hitY = BAG_TOP-0.45-0.42; // Trefferhöhe
+const bagState = {ax:0,az:0,vx:0,vz:0};
+
+/* ---------- Boxautomat ---------- */
+const machine = new THREE.Group();
+machine.position.set(TARGET_POS.x,FLOOR,TARGET_POS.z-0.1);
+scene.add(machine);
+const pad = new THREE.Group();
+let displayCtx, displayTex;
+{
+  const red = new THREE.MeshStandardMaterial({color:0xc4161c,roughness:.4,metalness:.2});
+  const dark = new THREE.MeshStandardMaterial({color:0x1a1a1f,roughness:.5,metalness:.4});
+  const chrome = new THREE.MeshStandardMaterial({color:0xdddddd,metalness:1,roughness:.2});
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.6),dark); base.position.y=.06; machine.add(base);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(.5,1.45,.4),red); cab.position.set(0,.85,-.12); cab.castShadow=true; machine.add(cab);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.42),dark); top.position.set(0,1.78,-.12); machine.add(top);
+  // Display
+  const c = document.createElement('canvas'); c.width=512; c.height=256; displayCtx = c.getContext('2d');
+  displayTex = new THREE.CanvasTexture(c); displayTex.colorSpace = THREE.SRGBColorSpace;
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(.52,.26),new THREE.MeshBasicMaterial({map:displayTex}));
+  disp.position.set(0,1.79,.092); machine.add(disp);
+  // Lichtleiste
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(.64,.03,.44),new THREE.MeshBasicMaterial({color:0xffc23d}));
+  strip.position.set(0,1.555,-.12); machine.add(strip);
+  // Arm + Pad (klappt nach hinten)
+  pad.position.set(0,1.42,.12); machine.add(pad);
+  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.3,16),chrome); hinge.rotation.z=Math.PI/2; pad.add(hinge);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.06,.3,.04),chrome); arm.position.y=-.15; pad.add(arm);
+  const ball = new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.12,40),
+    new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.7}));
+  ball.rotation.x=Math.PI/2; ball.position.set(0,-.36,.04); ball.castShadow=true; pad.add(ball);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.15,.02,10,40),red); ring.position.set(0,-.36,.1); pad.add(ring);
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(.06,30),red); dot.position.set(0,-.36,.101); pad.add(dot);
+}
+machine.userData.hitY = FLOOR+1.42-.36;
+const padState = {a:0,v:0};
+let shown = 0, showTarget = 0;
+function drawDisplay(v){
+  const g = displayCtx; g.fillStyle='#0a0303'; g.fillRect(0,0,512,256);
+  g.font='bold 30px monospace'; g.fillStyle='#ff9a2e'; g.textAlign='center'; g.fillText('PUNCH POWER',256,44);
+  g.font='bold 170px monospace'; g.fillStyle='rgba(255,60,30,.12)'; g.fillText('888',256,215);
+  g.fillStyle='#ff3b1f'; g.shadowColor='#ff3b1f'; g.shadowBlur=24;
+  g.fillText(String(Math.round(v)).padStart(3,'0'),256,215); g.shadowBlur=0;
+  displayTex.needsUpdate = true;
+}
+drawDisplay(0);
+
+/* ---------- Handschuhe (POV, an Kamera) ---------- */
+function makeGlove(side){
+  const g = new THREE.Group();
+  const red = new THREE.MeshStandardMaterial({color:0xd0141c,roughness:.35,metalness:.05});
+  const white = new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:.6});
+  const fist = new THREE.Mesh(new THREE.SphereGeometry(.07,32,24),red); fist.scale.set(1,.9,1.25); g.add(fist);
+  const knuck = new THREE.Mesh(new THREE.SphereGeometry(.06,32,24),red); knuck.scale.set(1.05,.85,.8); knuck.position.set(0,.02,-.055); g.add(knuck);
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(.022,.06,8,16),red);
+  thumb.rotation.set(Math.PI/2.3,0,side*.5); thumb.position.set(-side*.06,-.01,-.03); g.add(thumb);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.058,.062,.09,28),white);
+  cuff.rotation.x=Math.PI/2; cuff.position.z=.1; g.add(cuff);
+  const strap = new THREE.Mesh(new THREE.CylinderGeometry(.064,.064,.025,28),red);
+  strap.rotation.x=Math.PI/2; strap.position.z=.09; g.add(strap);
+  const rest = new THREE.Vector3(side*.13,-.17,-.32);
+  g.position.copy(rest); g.rotation.set(.25,-side*.25,side*.2);
+  camera.add(g);
+  return {g,rest,side,t:-1,power:0,hit:false};
+}
+const gloves = [makeGlove(-1),makeGlove(1)];
+let nextGlove = 1;
+
+/* ---------- Zustand ---------- */
+let target = 'bag';
+let total = 0, best = 0, punches = 0;
+let round = null; // {end}
+function setTarget(t){
+  target = t;
+  bag.visible = bag.userData.rod.visible = t==='bag';
+  machine.visible = t==='machine';
+  $('bTarget').textContent = t==='bag' ? '🥊 Boxautomat' : '🥊 Boxsack';
+}
+setTarget('bag');
+
+/* ---------- Audio ---------- */
+let actx;
+function thump(p){
+  if(!actx) return;
+  const t = actx.currentTime, k = p/999;
+  const o = actx.createOscillator(), og = actx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(140+60*k,t); o.frequency.exponentialRampToValueAtTime(45,t+.18);
+  og.gain.setValueAtTime(.4+.6*k,t); og.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(og).connect(actx.destination); o.start(t); o.stop(t+.3);
+  const len = actx.sampleRate*.08, buf = actx.createBuffer(1,len,actx.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const n = actx.createBufferSource(), ng = actx.createGain(), f = actx.createBiquadFilter();
+  f.type='lowpass'; f.frequency.value = target==='bag'?900:2500;
+  n.buffer=buf; ng.gain.value=.3+.5*k; n.connect(f).connect(ng).connect(actx.destination); n.start(t);
+}
+function whoosh(){
+  if(!actx) return;
+  const t=actx.currentTime, len=actx.sampleRate*.15, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)*.25;
+  const n=actx.createBufferSource(), f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1200;
+  n.buffer=buf; n.connect(f).connect(actx.destination); n.start(t);
+}
+
+/* ---------- Schlag ---------- */
+function punch(power, side){
+  const gl = side===undefined ? gloves[nextGlove] : gloves[side<0?0:1];
+  if(side===undefined) nextGlove = 1-nextGlove;
+  if(gl.t>=0 && gl.t<.6) { const o = gloves.find(x=>x!==gl); if(o.t<0||o.t>.6) return punch(power,o.side); }
+  gl.t = 0; gl.power = Math.max(30,Math.min(999,Math.round(power))); gl.hit = false;
+}
+function onImpact(gl){
+  // Ziel im Blickfeld?
+  const tp = new THREE.Vector3(TARGET_POS.x, target==='bag'?bag.userData.hitY:machine.userData.hitY, TARGET_POS.z);
+  const toT = tp.sub(camera.getWorldPosition(new THREE.Vector3())).normalize();
+  const fwd = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  const ang = THREE.MathUtils.radToDeg(fwd.angleTo(toT));
+  if(ang > 32){ whoosh(); const m=$('miss'); m.style.opacity=1; setTimeout(()=>m.style.opacity=0,500); return; }
+  const p = gl.power;
+  thump(p);
+  if(navigator.vibrate) navigator.vibrate(20+Math.round(p/12));
+  punches++; total += p; best = Math.max(best,p);
+  $('total').textContent = total; $('best').textContent = best;
+  $('meter').firstElementChild.style.width = (p/9.99)+'%';
+  const el = $('power'); el.innerHTML = p+'<span>'+label(p)+'</span>';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  const fl = $('flash'); fl.style.transition='none'; fl.style.opacity = .3+.7*p/999;
+  requestAnimationFrame(()=>{fl.style.transition='opacity .3s'; fl.style.opacity=0;});
+  shake = .012 + .03*p/999;
+  if(target==='bag'){ bagState.vx += .6+3.2*p/999; bagState.vz += gl.side*(.3+.8*p/999)*.5; }
+  else { padState.v += 6+26*p/999; showTarget = p; shown = 0; }
+}
+function label(p){ return p>850?'K.O.!':p>650?'MONSTER':p>450?'STARK':p>250?'GUT':'LOCKER'; }
+
+/* ---------- Touch: Wischen nach oben ---------- */
+const touches = new Map();
+function isUI(e){ return e.target.closest('#bar,.overlay'); }
+addEventListener('pointerdown',e=>{ if(isUI(e)) return; touches.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),minY:e.clientY}); });
+addEventListener('pointermove',e=>{ const s=touches.get(e.pointerId); if(!s) return;
+  // Schlag schon während der Bewegung auslösen, wenn schnell genug
+  const dt = performance.now()-s.t, dy = s.y-e.clientY;
+  if(dy>60 && !s.fired){ s.fired=true; punch(swipePower(dy,dt), s.x<innerWidth/2?-1:1); }
+});
+addEventListener('pointerup',e=>{ const s=touches.get(e.pointerId); touches.delete(e.pointerId); if(!s||s.fired) return;
+  const dt = performance.now()-s.t, dy = s.y-e.clientY;
+  const p = dy<25 ? 90+Math.random()*120 : swipePower(dy,dt);
+  punch(p, s.x<innerWidth/2?-1:1);
+});
+function swipePower(dy,dt){ const v = dy/Math.max(dt,16); /* px/ms */ return 80 + Math.min(1,v/3.2)*920*(0.9+Math.random()*.1); }
+
+/* ---------- Sensor: Schütteln / Stossen ---------- */
+let shakeOn = true;
+const SENS = [{n:'niedrig',thr:20,max:70},{n:'mittel',thr:14,max:55},{n:'hoch',thr:9,max:40}];
+let sens = 1;
+let armed=false, peak=0, lastShake=0;
+const grav = new THREE.Vector3(); let gravInit=false;
+function onMotion(e){
+  if(!shakeOn) return;
+  let a = e.acceleration, mag;
+  if(a && a.x!=null){ mag = Math.hypot(a.x,a.y,a.z); }
+  else { const g=e.accelerationIncludingGravity; if(!g||g.x==null) return;
+    if(!gravInit){ grav.set(g.x,g.y,g.z); gravInit=true; }
+    grav.lerp(new THREE.Vector3(g.x,g.y,g.z),.1);
+    mag = Math.hypot(g.x-grav.x,g.y-grav.y,g.z-grav.z); }
+  const {thr,max} = SENS[sens], now = performance.now();
+  if(!armed){ if(mag>thr && now-lastShake>230){ armed=true; peak=mag; } }
+  else { peak=Math.max(peak,mag);
+    if(mag<thr*.55){ armed=false; lastShake=now;
+      punch(80 + Math.min(1,(peak-thr)/(max-thr))*919); } }
+}
+
+/* ---------- Gyro: Blickrichtung (3DoF-AR) ---------- */
+let orient=null, useGyro=false;
+const devQ = new THREE.Quaternion(), offQ = new THREE.Quaternion(), tgtQ = new THREE.Quaternion();
+const q1 = new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2), zee = new THREE.Vector3(0,0,1), eul = new THREE.Euler(), q0=new THREE.Quaternion();
+let needCal = true;
+function onOrient(e){ if(e.alpha==null) return; orient=e; useGyro=true; }
+function deviceQuat(){
+  const d = THREE.MathUtils.DEG2RAD, so = (screen.orientation?.angle ?? window.orientation ?? 0)*d;
+  eul.set(orient.beta*d, orient.alpha*d, -orient.gamma*d, 'YXZ');
+  devQ.setFromEuler(eul); devQ.multiply(q1); devQ.multiply(q0.setFromAxisAngle(zee,-so));
+  return devQ;
+}
+function calibrate(){
+  if(!orient) return;
+  const q = deviceQuat(); const f = new THREE.Vector3(0,0,-1).applyQuaternion(q);
+  offQ.setFromAxisAngle(new THREE.Vector3(0,1,0), -Math.atan2(-f.x,-f.z));
+  needCal=false;
+}
+
+/* ---------- Kamera-Feed ---------- */
+let camOn=false, stream=null;
+async function startCam(){
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    $('cam').srcObject = stream; await $('cam').play(); camOn=true; document.body.classList.remove('nocam');
+  }catch(err){ camOn=false; document.body.classList.add('nocam'); $('cam').hidden=true; }
+}
+
+/* ---------- Start ---------- */
+$('go').addEventListener('click', async ()=>{
+  try{ actx = new (window.AudioContext||window.webkitAudioContext)(); await actx.resume(); }catch(_){}
+  try{ if(typeof DeviceMotionEvent!=='undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch(_){}
+  try{ if(typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); }catch(_){}
+  addEventListener('devicemotion',onMotion);
+  addEventListener('deviceorientation',onOrient);
+  $('start').hidden = true;
+  startCam();
+  try{ await navigator.wakeLock?.request('screen'); }catch(_){}
+});
+
+/* ---------- Buttons ---------- */
+$('bTarget').onclick = ()=> setTarget(target==='bag'?'machine':'bag');
+$('bShake').onclick = e=>{ shakeOn=!shakeOn; e.target.classList.toggle('on',shakeOn); e.target.textContent='Schütteln: '+(shakeOn?'an':'aus'); };
+$('bSens').onclick = e=>{ sens=(sens+1)%3; e.target.textContent='Empf.: '+SENS[sens].n; };
+$('bCal').onclick = ()=>{ needCal=true; };
+$('bRound').onclick = startRound;
+$('again').onclick = ()=>{ $('result').hidden=true; startRound(); };
+function startRound(){
+  total=0; punches=0; $('total').textContent=0;
+  round={end:performance.now()+30000}; $('timer').hidden=false;
+}
+function endRound(){
+  round=null; $('timer').hidden=true;
+  $('rScore').textContent = total;
+  $('rInfo').textContent = punches+' Treffer · Durchschnitt '+(punches?Math.round(total/punches):0)+' · Bester Schlag '+best;
+  $('result').hidden=false;
+}
+
+/* ---------- Loop ---------- */
+let shake=0, last=performance.now();
+function loop(now){
+  const dt = Math.min(.05,(now-last)/1000); last=now;
+
+  // Kamera-Orientierung
+  if(useGyro && orient){
+    if(needCal) calibrate();
+    tgtQ.copy(offQ).multiply(deviceQuat());
+    camera.quaternion.slerp(tgtQ, .3);
+  }
+  camera.position.set(0,0,0);
+  if(shake>0){ camera.position.x += (Math.random()-.5)*shake; camera.position.y += (Math.random()-.5)*shake; shake*=.85; if(shake<.0005) shake=0; }
+
+  // Handschuhe
+  for(const gl of gloves){
+    const idle = Math.sin(now/400 + gl.side)*.006;
+    if(gl.t>=0){
+      gl.t += dt/0.22;
+      const s = Math.sin(Math.min(1,gl.t)*Math.PI);
+      gl.g.position.set(gl.rest.x*(1-s*.85), gl.rest.y + s*.11, gl.rest.z - s*.42);
+      gl.g.rotation.set(.25-s*.3, -gl.side*.25*(1-s), gl.side*.2*(1-s));
+      if(!gl.hit && gl.t>=.5){ gl.hit=true; onImpact(gl); }
+      if(gl.t>=1) gl.t=-1;
+    } else {
+      gl.g.position.set(gl.rest.x, gl.rest.y+idle, gl.rest.z);
+      gl.g.rotation.set(.25,-gl.side*.25,gl.side*.2);
+    }
+  }
+
+  // Boxsack-Pendel
+  const k = 9.81/1.0, c = 1.4;
+  bagState.vx += (-k*Math.sin(bagState.ax) - c*bagState.vx)*dt; bagState.ax += bagState.vx*dt;
+  bagState.vz += (-k*Math.sin(bagState.az) - c*bagState.vz)*dt; bagState.az += bagState.vz*dt;
+  bag.rotation.set(bagState.ax, 0, bagState.az);
+
+  // Automat-Pad
+  padState.v += (-60*padState.a - 7*padState.v)*dt; padState.a += padState.v*dt;
+  padState.a = Math.max(-.15, Math.min(1.45, padState.a));
+  pad.rotation.x = padState.a;
+  if(shown < showTarget){ shown = Math.min(showTarget, shown + dt*showTarget*2.2); drawDisplay(shown); }
+
+  if(round){ const left = Math.max(0,(round.end-now)/1000); $('time').textContent = left.toFixed(1); if(left<=0) endRound(); }
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

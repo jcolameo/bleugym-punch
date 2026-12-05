@@ -1,0 +1,6 @@
+# Dev-Zertifikat von serve.py – niemals committen
+*.pem
+# Alter Deploy-Ordner (eigenes Git-Repo, jcolameo/bleugym-punch)
+dist/
+.DS_Store
+node_modules/

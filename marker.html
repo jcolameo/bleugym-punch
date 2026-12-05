@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BleuGym Punch Marker</title>
+<style>
+  :root{--ink:#0d0f14;--red:#e3262f;--gold:#ffc23d}
+  body{margin:0;min-height:100vh;background:var(--ink);color:#fff;font-family:system-ui,-apple-system,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;box-sizing:border-box}
+  h1{font-family:Impact,'Arial Black',sans-serif;font-weight:400;font-size:44px;margin:0;letter-spacing:.02em}
+  h1 em{font-style:normal;color:var(--red)}
+  .row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .box{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:420px}
+  .step{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .box p{margin:0;opacity:.8;text-align:center;line-height:1.5;font-size:14px}
+  #qr{background:#fff;padding:22px;border-radius:14px}
+  .marker{background:#fff;padding:60px;border-radius:6px}
+  .marker img{display:block;width:min(360px,70vw);height:auto;image-rendering:pixelated}
+  @media print{body{background:#fff;color:#000}.box p,.step{color:#000}}
+</style>
+</head>
+<body>
+  <h1>BLEUGYM <em>PUNCH AR</em></h1>
+  <div class="row">
+    <div class="box">
+      <span class="step">1 · Scannen</span>
+      <div id="qr"></div>
+      <p>Mit der iPhone-Kamera scannen und in <b>Safari</b> öffnen. Auf „Starten“ tippen und Kamera sowie Bewegung erlauben.</p>
+    </div>
+    <div class="box">
+      <span class="step">2 · Marker anvisieren</span>
+      <div class="marker"><img src="vendor/ar/hiro.png" alt="HIRO-Marker"></div>
+      <p>Kamera aus ca. 30–60&nbsp;cm auf diesen Marker richten. Bildschirmhelligkeit hoch, Spiegelungen vermeiden. Ausgedruckt funktioniert es noch besser.</p>
+    </div>
+  </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  const url = new URL('./', location.href).href.startsWith('http') ? new URL('./', location.href).href : 'https://jcolameo.github.io/bleugym-punch/';
+  new QRCode(document.getElementById('qr'), {text:url, width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
+</script>
+</body>
+</html>
