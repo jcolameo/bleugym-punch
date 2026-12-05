@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spike: Handschuhe als QR + AR-Marker</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Anton'; src: url('../vendor/fonts/anton-regular.woff2') format('woff2'); font-display: swap; }
+  :root { --mint: #70dcbe; }
+  body { margin: 0; min-height: 100vh; background: #1c1c1c; color: #fff; font: 16px/1.45 Helvetica, Arial, sans-serif;
+    display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  h1 { font: 400 36px/1 Anton, Impact, sans-serif; text-transform: uppercase; margin: 0 0 12px; letter-spacing: .02em; }
+  figure { margin: 0; text-align: center; }
+  figure img { width: min(420px, 85vw); height: auto; display: block; image-rendering: pixelated; }
+  figure.paper { background: #f4efe4; color: #111; padding: 16px; border-radius: 5px; }
+  figure.paper img { width: min(260px, 70vw); }
+  figcaption { margin-top: 10px; font-size: 14px; }
+  .side { max-width: 380px; }
+  ol { padding-left: 20px; }
+  code { color: var(--mint); }
+  @media print {
+    body { background: #fff; }
+    .side, figure.paper { display: none; }
+    figure img { width: 12cm; }
+  }
+</style>
+</head>
+<body>
+  <figure>
+    <img src="targets/gloves-qr-shirt.png" alt="Boxhandschuhe als Halbton-QR (Shirt-Variante)">
+    <figcaption>A „Shirt": hell auf dunkel (umgekehrter QR) – auch AR-Marker</figcaption>
+  </figure>
+  <div class="side">
+    <h1>Handschuhe = QR + AR</h1>
+    <ol>
+      <li><b>Kamera-App</b> öffnen und auf die Handschuhe <b>A</b> richten. Erscheint ein Link? Antippen.</li>
+      <li>Warnung bestätigen → „Start" → Kamera auf <b>dieselben</b> Handschuhe → Boxsack erscheint.</li>
+      <li>Falls A keinen Link zeigt: <b>B</b> (Papier, normaler QR) mit der Kamera-App testen.</li>
+      <li>Danach drucken (<code>⌘P</code>, A ≈ 12 cm) und auf Papier + Shirt testen, auch aus 30, 50, 80 cm.</li>
+    </ol>
+    <figure class="paper">
+      <img src="targets/gloves-qr-paper.png" alt="Boxhandschuhe als Halbton-QR (Papier-Variante)">
+      <figcaption>B „Papier": dunkel auf hell (normaler QR) – nur QR-Test</figcaption>
+    </figure>
+  </div>
+</body>
+</html>
