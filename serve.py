@@ -38,7 +38,7 @@ if not os.path.exists(CERT) or ip not in cert_ips():
 import gzip, mimetypes, posixpath, urllib.parse
 
 # Nur diese Dateien/Ordner sind im WLAN erreichbar. Alles andere (key.pem, docs/, .git/, specs/ …) → 404.
-PUBLIC_FILES = {"index.html", "marker.html"}
+PUBLIC_FILES = {"index.html", "marker.html", "qr.html"}
 PUBLIC_DIRS = ("src/", "styles/", "vendor/", "spike/")  # spike/: nur auf Branch spike/image-tracking
 
 def is_public(url_path):
