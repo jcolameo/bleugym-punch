@@ -10,21 +10,22 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 – Scannen, drei Schläge, Ergebnis, Linkseite (Priority: P1)
+### User Story 1 – Scannen, Zeitrunde boxen, Ergebnis, Linkseite (Priority: P1)
 
 Eine Person sieht Bleu-Gym-Merch (Shirt, Hangtag oder Poster), scannt den QR-Code mit dem Handy
 und landet sofort auf einem Startscreen im Bleu-Gym-Look: Logo, ein Satz, ein Start-Button. Nach
 „Start" erlaubt sie die Kamera, richtet das Handy auf den Marker auf dem Merch, und ein Boxsack
-erscheint darauf. Sie wischt dreimal nach oben, jeder Wisch ist ein Schlag mit Sound, Sack-Schwung
-und Punktzahl. Nach dem dritten Schlag sieht sie ihren Gesamtscore und das Fazit „Du musst noch
-trainieren!". Darunter stehen vier gleichwertige Buttons (Gratis-Probetraining, Instagram, Website,
+erscheint darauf. Sie wischt nach oben, jeder Wisch ist ein Schlag mit Sound, Sack-Schwung
+und Punktzahl. Mit dem ersten Schlag startet eine 15-Sekunden-Runde (höchstens 10 Schläge). Danach
+sieht sie ihren Gesamtscore, ihren besten Schlag, ihren persönlichen Rekord und das Fazit „Du musst
+noch trainieren!". Darunter stehen vier gleichwertige Buttons (Gratis-Probetraining, Instagram, Website,
 Shop) und „Nochmal".
 
 **Why this priority**: Das ist die ganze Journey. Ohne sie gibt es kein Produkt und keinen Weg zum
 Probetraining.
 
 **Independent Test**: Auf einem iPhone (Safari) und einem Android-Handy (Chrome) den QR scannen,
-Kamera erlauben, Marker anvisieren, drei Mal wischen, Ergebnis lesen und „Gratis-Probetraining"
+Kamera erlauben, Marker anvisieren, eine Runde wischen, Ergebnis lesen und „Gratis-Probetraining"
 tippen. Es öffnet sich die Probetraining-Seite von Bleu Gym.
 
 **Acceptance Scenarios**:
@@ -38,16 +39,17 @@ tippen. Es öffnet sich die Probetraining-Seite von Bleu Gym.
    Boxsack darauf, und eine Geste zeigt, dass sie nach oben wischen soll.
 4. **Given** der Boxsack ist sichtbar, **When** sie nach oben wischt, **Then** schlägt ein
    Handschuh (links oder rechts je nach Wisch-Seite), es gibt Sound, der Sack schwingt, die
-   Punktzahl erscheint, und der Zähler springt auf „1/3".
-5. **Given** der zweite Schlag ist gezählt, **When** sie ein drittes Mal wischt, **Then** wird
-   der Schlag gezählt, und danach erscheint automatisch das Ergebnis.
+   Punktzahl erscheint, der Zähler springt auf „1/10", und der 15-Sekunden-Timer läuft los.
+5. **Given** die Runde läuft, **When** die 15 Sekunden um sind oder der 10. Schlag gezählt ist
+   (was zuerst eintritt), **Then** erscheint automatisch das Ergebnis.
 6. **Given** das Ergebnis erscheint, **When** sie es liest, **Then** sieht sie den Gesamtscore,
-   das Fazit „Du musst noch trainieren!" und die vier Buttons plus „Nochmal", ohne scrollen zu
+   den besten Schlag, ihren Rekord (mit „Neuer Rekord!", falls übertroffen), das Fazit „Du musst
+   noch trainieren!" und die vier Buttons plus „Nochmal", ohne scrollen zu
    müssen (Bildschirm 375×667 oder grösser).
 7. **Given** das Ergebnis ist sichtbar, **When** sie „Gratis-Probetraining" tippt, **Then** öffnet
    sich die Probetraining-Seite von Bleu Gym (https://www.bleugym.ch/probetraining).
 8. **Given** das Ergebnis ist sichtbar, **When** sie „Nochmal" tippt, **Then** startet eine neue
-   Runde mit 0 Punkten und „0/3", ohne erneute Kamera-Anfrage.
+   Runde mit 0 Punkten, „0/10" und vollem Timer, ohne erneute Kamera-Anfrage.
 
 ---
 
@@ -100,7 +102,7 @@ die zugehörigen Ereignisse anonym mit Quelle `poster` auswertbar.
 1. **Given** der QR enthält `?src=shirt`, **When** die Seite lädt, **Then** wird die Quelle
    `shirt` mit allen Ereignissen dieser Sitzung erfasst.
 2. **Given** eine Person spielt durch, **When** sie die Journey-Schritte passiert, **Then** werden
-   die Ereignisse Seitenaufruf, Start, Kamera erlaubt/verweigert, Marker gefunden, Schlag (1–3),
+   die Ereignisse Seitenaufruf, Start, Kamera erlaubt/verweigert, Marker gefunden, Schlag (1–10),
    Ergebnis, Button-Klick (welcher), Nochmal und Fehler (Art) erfasst.
 3. **Given** Ereignisse werden erfasst, **When** man sie prüft, **Then** enthalten sie keine
    personenbezogenen Daten, und es werden keine Cookies gesetzt.
@@ -130,7 +132,11 @@ der Boxsack erscheint.
 ### Edge Cases
 
 - Die Person wischt während der Schlag-Animation erneut: Der zweite Wisch wird ignoriert, bis der
-  vorige Schlag fertig ist. Es werden nie mehr als 3 Schläge pro Runde gezählt.
+  vorige Schlag fertig ist. Es werden nie mehr als 10 Schläge pro Runde gezählt.
+- Der Marker geht während der Runde verloren: Der Timer läuft weiter; nach Ablauf erscheint das
+  Ergebnis mit den bis dahin gezählten Schlägen.
+- Der Speicher des Browsers ist gesperrt (privates Surfen): Das Spiel funktioniert, der Rekord gilt
+  dann nur für diesen Besuch.
 - Der Marker geht während eines Schlags verloren (Handy wackelt): Der Schlag zählt, wenn der
   Marker in der letzten Sekunde davor sichtbar war.
 - Der Marker ist vor dem ersten Schlag nicht sichtbar: Wischen löst keinen gezählten Schlag aus,
@@ -155,7 +161,7 @@ der Boxsack erscheint.
 **Journey & Ablauf**
 
 - **FR-001**: Die Experience MUST einem festen Ablauf folgen: Startscreen → Kamera → Marker
-  suchen → Schlag 1–3 → Ergebnis mit Linkseite. Jeder Schritt hat genau einen Zustand.
+  suchen → Zeitrunde (Schläge) → Ergebnis mit Linkseite. Jeder Schritt hat genau einen Zustand.
 - **FR-002**: Die Kamera-Erlaubnis MUST erst nach dem Tipp auf „Start" angefragt werden.
 - **FR-003**: Der Startscreen MUST nur Logo, einen Satz und einen Start-Button zeigen, plus
   ggf. einen kurzen Hinweis bei In-App-Browsern.
@@ -163,13 +169,16 @@ der Boxsack erscheint.
 
 **Spiel**
 
-- **FR-005**: Eine Runde MUST aus genau 3 gezählten Schlägen bestehen.
+- **FR-005**: Eine Runde MUST mit dem ersten akzeptierten Wisch starten und enden, sobald 15 Sekunden
+  vergangen sind oder 10 Schläge gezählt sind (was zuerst eintritt). Dauer und Maximum sind
+  konfigurierbar. *(Änderung 05.12.2026, vorher: genau 3 Schläge)*
 - **FR-006**: Ein Schlag MUST durch Wischen nach oben ausgelöst werden; die Wisch-Seite (links/
   rechts) bestimmt den Handschuh.
 - **FR-007**: Die Punktzahl eines Schlags MUST allein aus der Wischbewegung (Länge und
   Geschwindigkeit) entstehen, ohne Zufall: gleiche Bewegung ergibt gleiche Punktzahl.
 - **FR-008**: Jeder gezählte Schlag MUST Feedback geben: Punktzahl, Sound, Sack-Schwung,
-  Zähler („1/3", „2/3", „3/3") und auf Android eine kurze Vibration.
+  Zähler („1/10" …) und auf Android eine kurze Vibration. Die Restzeit ist während der Runde
+  sichtbar.
 - **FR-009**: Ein Schlag MUST zählen, wenn der Marker innerhalb der letzten Sekunde vor dem
   Treffer sichtbar war.
 - **FR-010**: Beim ersten Schlag einer Sitzung MUST eine animierte Geste zeigen, dass nach oben
@@ -180,7 +189,7 @@ der Boxsack erscheint.
 **Ergebnis & Linkseite**
 
 - **FR-012**: Nach dem dritten Schlag MUST automatisch das Ergebnis erscheinen, mit Gesamtscore
-  (Summe der 3 Schläge) und immer dem Fazit „Du musst noch trainieren!".
+  (Summe aller Schläge der Runde) und immer dem Fazit „Du musst noch trainieren!".
 - **FR-013**: Unter dem Fazit MAY ein zusätzlicher neckender Satz stehen, der vom Score abhängt;
   das Fazit selbst bleibt immer gleich. Kein Text bezieht sich auf Körper, Geschlecht oder Alter.
 - **FR-014**: Das Ergebnis MUST vier gleich gewichtete Buttons zeigen: „Gratis-Probetraining",
@@ -189,8 +198,11 @@ der Boxsack erscheint.
 - **FR-016**: „Instagram" MUST https://www.instagram.com/bleu_gym/ öffnen, „Website"
   https://www.bleugym.ch/ und „Shop" https://www.bleugym.ch/category/all-products.
   Alle vier Links öffnen in einem neuen Tab.
-- **FR-017**: „Nochmal" MUST eine neue Runde starten (Score 0, Zähler 0/3) ohne neue
-  Kamera-Anfrage; der Rekord der Sitzung („Bester Score") darf erhalten bleiben.
+- **FR-017**: „Nochmal" MUST eine neue Runde starten (Score 0, Zähler 0/10, voller Timer) ohne
+  neue Kamera-Anfrage.
+- **FR-017a**: Das Ergebnis MUST den besten Einzelschlag der Runde und den persönlichen Rekord
+  (höchster Gesamtscore) zeigen; wird der Rekord übertroffen, steht „Neuer Rekord!". Der Rekord wird
+  nur auf dem Gerät gespeichert, nie gesendet. *(Änderung 05.12.2026)*
 
 **Fehlerfälle**
 
@@ -225,10 +237,10 @@ der Boxsack erscheint.
 
 ### Key Entities
 
-- **Sitzung**: ein Besuch ab Seitenaufruf; Quelle (`src`), Bester Score der Sitzung. Nicht
+- **Sitzung**: ein Besuch ab Seitenaufruf; Quelle (`src`), persönlicher Rekord (nur auf dem Gerät). Nicht
   personenbezogen, nicht gespeichert über den Besuch hinaus.
-- **Runde**: genau 3 Schläge; Gesamtscore, Zustand (läuft / fertig).
-- **Schlag**: Nummer (1–3), Seite (links/rechts), Punktzahl.
+- **Runde**: Zeitrunde (15 s, max. 10 Schläge); Startzeit, Gesamtscore, bester Schlag.
+- **Schlag**: Nummer (1–10), Seite (links/rechts), Punktzahl.
 - **Ereignis**: Name, Quelle, ggf. Wert (Schlagnummer, Button, Fehlerart, Score-Bereich).
 
 ## Success Criteria *(mandatory)*

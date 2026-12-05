@@ -1,0 +1,286 @@
+/* BLEU GYM Punch – Design-Tokens und Screens (Constitution IV)
+   Farben: Schwarz, Petrol, Mint, Weiss. Schrift: Anton + Helvetica/Arial. Ein Radius.
+   Verboten: Glow, Blur/Glas, Verläufe, Vollbild-Blitze. */
+
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../vendor/fonts/anton-regular.woff2') format('woff2');
+}
+
+:root {
+  --black: #000000;
+  --petrol: #224d52;
+  --mint: #70dcbe;
+  --white: #ffffff;
+  --ink-dim: rgba(255, 255, 255, 0.72);
+  --scrim: rgba(0, 0, 0, 0.72);
+  --r: 5px;
+  --display: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  --body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --gutter: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--black);
+  color: var(--white);
+  font: 16px/1.45 var(--body);
+}
+
+/* Während AR läuft: AR.js macht Video/Canvas breiter als den Screen → Seite fixieren, Gesten abfangen.
+   WICHTIG: am <html>, nicht am <body> fixieren. AR.js verschiebt den <body> per negativem margin und
+   zusätzlich das Kamera-Video. Wäre <body> positioniert, würde das Video (position:absolute im body)
+   doppelt verschoben → Kamerabild nur teilweise sichtbar, Rest schwarz. */
+html.ar {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+html.ar body {
+  /* durchsichtig, sonst malt der (nicht positionierte) body sein Schwarz über das Video (z-index:-2) */
+  background: transparent;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+/* Technische Fehlermeldung von AR.js nie zeigen (FR-019) */
+#error-popup { display: none !important; }
+
+/* ---------- Bausteine ---------- */
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  margin: 0;
+}
+.mint { color: var(--mint); }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--r);
+  font: 700 16px/1.2 var(--body);
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.btn-primary { background: var(--mint); color: var(--black); }
+.btn-primary:active { background: var(--white); }
+.btn-link { background: var(--petrol); color: var(--white); }
+.btn-link:active { border-color: var(--mint); }
+.btn-text {
+  background: none;
+  border: 0;
+  color: var(--white);
+  font: 700 16px var(--body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 48px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.btn:focus-visible, .btn-text:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.btn[disabled] { opacity: 0.6; }
+
+.small { font-size: 14px; color: var(--ink-dim); margin: 0; }
+
+/* ---------- Vollbild-Screens ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 24px) var(--gutter) calc(var(--safe-bottom) + 24px);
+  background: var(--black);
+  text-align: center;
+  overflow-y: auto;
+}
+.screen .inner { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Start */
+#start .wordmark { font-size: clamp(56px, 18vw, 84px); }
+#start .lead { font-size: 18px; margin: 0; }
+#start .note { background: var(--petrol); border-radius: var(--r); padding: 12px; font-size: 14px; text-align: left; margin: 0; }
+
+/* Laden / Kamera */
+#loading .display { font-size: 36px; }
+
+/* Ergebnis + Links */
+#result { justify-content: flex-start; }
+#result .inner { gap: 12px; margin: auto 0; }
+#result .kicker { font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); margin: 0; }
+#result .score { font-size: clamp(72px, 22vw, 104px); color: var(--mint); }
+#result .headline { font-size: clamp(30px, 9vw, 40px); }
+#result .line { margin: 0; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.stats div { border: 2px solid var(--petrol); border-radius: var(--r); padding: 6px 8px; }
+.stats dt { font-size: 14px; color: var(--ink-dim); }
+.stats dd { margin: 0; font: 400 28px/1.1 var(--display); }
+.badge {
+  align-self: center;
+  margin: 0;
+  background: var(--mint);
+  color: var(--black);
+  border-radius: var(--r);
+  padding: 4px 12px;
+  font: 400 20px/1.2 var(--display);
+  text-transform: uppercase;
+}
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Fehler */
+#error .display { font-size: 36px; }
+#error p { margin: 0; }
+
+/* ---------- HUD über dem Kamerabild ---------- */
+.hud { position: fixed; z-index: 20; pointer-events: none; }
+#top {
+  top: calc(var(--safe-top) + 12px);
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tag {
+  background: var(--scrim);
+  border-radius: var(--r);
+  padding: 6px 12px;
+  font: 400 22px/1.1 var(--display);
+  text-transform: uppercase;
+}
+#counter, #timer { font-variant-numeric: tabular-nums; }
+#counter { color: var(--mint); }
+#timer { min-width: 64px; text-align: center; }
+#timer.low { background: var(--mint); color: var(--black); }
+
+#status {
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 28px);
+  transform: translateX(-50%);
+  background: var(--scrim);
+  border-radius: var(--r);
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+#power {
+  left: 0;
+  right: 0;
+  top: 26%;
+  text-align: center;
+  font: 400 104px/1 var(--display);
+  color: var(--mint);
+  -webkit-text-stroke: 2px var(--black);
+  opacity: 0;
+}
+#power.show { animation: pop 0.9s ease-out forwards; }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  15% { opacity: 1; transform: scale(1.1); }
+  30% { transform: scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-32px); }
+}
+
+#notice {
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 46%;
+  text-align: center;
+  font: 400 30px/1.1 var(--display);
+  text-transform: uppercase;
+  -webkit-text-stroke: 1px var(--black);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#notice.show { opacity: 1; }
+
+/* Wisch-Geste beim ersten Schlag (FR-010) */
+#hint {
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 90px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+#hint .arrow {
+  width: 44px;
+  height: 64px;
+  border: 3px solid var(--mint);
+  border-radius: 22px;
+  position: relative;
+}
+#hint .arrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: swipe 1.2s ease-in-out infinite;
+}
+@keyframes swipe {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(-34px); opacity: 0; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+#hint span { background: var(--scrim); border-radius: var(--r); padding: 6px 12px; }
+
+/* Treffer-Feedback: Mint-Kante + kurzes Wackeln des HUD (kein Vollbild-Blitz) */
+#edge {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  border: 6px solid var(--mint);
+  opacity: 0;
+}
+#edge.on { animation: edge 0.35s ease-out; }
+@keyframes edge { 0% { opacity: 1; } 100% { opacity: 0; } }
+.shake { animation: shake 0.25s linear; }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-4px, 2px); }
+  50% { transform: translate(4px, -2px); }
+  75% { transform: translate(-2px, 1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
+  #hint .arrow::after { animation: none; transform: translateY(-17px); }
+  #power.show { animation-duration: 1.2s; animation-name: fade; }
+  @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* Programmatischer Fokus auf Überschriften: kein Rahmen */
+[tabindex="-1"]:focus { outline: none; }

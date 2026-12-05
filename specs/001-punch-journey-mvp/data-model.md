@@ -9,21 +9,24 @@ ausser anonymen Ereignissen (siehe [contracts/events.md](./contracts/events.md))
 |---|---|---|
 | `src` | string | aus `?src=`, nur `[a-z0-9_-]{1,32}`, sonst `direkt` |
 | `inAppBrowser` | boolean | aus User-Agent (research R3) |
-| `bestTotal` | number | höchster Gesamtscore dieser Sitzung, Start 0 |
+| `record` | number | persönlicher Rekord (höchster Gesamtscore), beim Start aus dem Gerätespeicher, sonst 0 (research R14) |
 | `hintShown` | boolean | Wisch-Geste schon gezeigt (FR-010) |
 
 ## Round
 
 | Feld | Typ | Regel |
 |---|---|---|
-| `punches` | Punch[] | Länge 0–3, nie mehr als 3 (FR-005) |
+| `punches` | Punch[] | Länge 0–`MAX_PUNCHES` (10), nie mehr (FR-005) |
 | `total` | number | Summe `punches[].power` |
+| `startedAt` | number \| null | Zeit des ersten akzeptierten Wischs; `null` = Runde noch nicht gestartet |
+| `best` | number | höchste `power` der Runde, 0 wenn leer |
+| `newRecord` | boolean | beim Ende gesetzt: `total > session.record` (vorher) |
 
 ## Punch
 
 | Feld | Typ | Regel |
 |---|---|---|
-| `n` | 1 \| 2 \| 3 | fortlaufend |
+| `n` | 1–10 | fortlaufend |
 | `side` | `'left'` \| `'right'` | Wisch-Startpunkt links/rechts der Bildschirmmitte |
 | `power` | number | 80–999, deterministisch aus Wischbewegung (research R5) |
 
@@ -32,7 +35,7 @@ ausser anonymen Ereignissen (siehe [contracts/events.md](./contracts/events.md))
 | Feld | Typ | Regel |
 |---|---|---|
 | `headline` | string | immer „Du musst noch trainieren!" |
-| `tier` | 1–4 | aus `total`: <900 / <1600 / <2300 / ≥2300 |
+| `tier` | 1–4 | aus `total`: <1500 / <3000 / <5000 / ≥5000 (research R14) |
 | `line` | string | Zusatzsatz zur Stufe (research R7) |
 
 ## Game State (Zustandsmaschine)
@@ -47,9 +50,9 @@ pendingPunch? }`
 | `intro` | Startscreen | Logo, Satz, „Start", ggf. In-App-Hinweis |
 | `loading` | Start getippt, AR lädt/Kamera wird angefragt | Ladezustand |
 | `searching` | Kamera läuft, Marker nicht sichtbar | Kamerabild, „Marker anvisieren" |
-| `ready` | Marker sichtbar (oder ≤ 1 s weg), wartet auf Wisch | Sack, Handschuhe, „n/3", ggf. Geste |
+| `ready` | Marker sichtbar (oder ≤ 1 s weg), wartet auf Wisch | Sack, Handschuhe, „n/10", Restzeit, ggf. Geste |
 | `punching` | Animation läuft, Eingaben ignoriert | Schlag |
-| `result` | 3 Schläge fertig | Score, Fazit, 4 Links, „Nochmal" |
+| `result` | Zeit um oder 10 Schläge | Score, Fazit, 4 Links, „Nochmal" |
 | `error` | `camera_denied` \| `camera_failed` \| `camera_unavailable` \| `no_webgl` \| `no_marker` | Erklärung, „Nochmal versuchen", „Zu den Links" |
 | `links` | Linkseite direkt (aus `error`) | 4 Links, „Nochmal versuchen" |
 
@@ -64,9 +67,10 @@ pendingPunch? }`
 | `searching` | `TICK` | `error(no_marker)` | `now − searchingSince ≥ 15 000 ms` |
 | `ready` | `MARKER_LOST` | `ready` | nur `markerVisible = false` |
 | `ready` | `TICK` | `searching` | `!markerVisible && now − markerLastSeenAt > 1000` |
-| `ready` | `SWIPE(power, side)` | `punching` | `pendingPunch = {power, side}` |
+| `ready` | `SWIPE(power, side)` | `punching` | `pendingPunch = {power, side}`; erster Wisch setzt `round.startedAt = now` |
+| `ready`/`searching` | `TICK` | `result` | Runde gestartet und `now − startedAt ≥ ROUND_MS` (hat Vorrang vor anderen TICK-Regeln) |
 | `ready` | `TAP` | `ready` | Hinweis „Nach oben wischen" (kein Zustand) |
-| `punching` | `IMPACT` | `ready` / `result` | zählt, wenn Marker ≤ 1000 ms gesehen; sonst kein Versuch verbraucht; nach 3. → `result`, `bestTotal` aktualisieren |
+| `punching` | `IMPACT` | `ready` / `result` | zählt, wenn Marker ≤ 1000 ms gesehen; sonst kein Versuch verbraucht; nach 10. Schlag oder abgelaufener Zeit → `result` (`newRecord`, `session.record` aktualisieren) |
 | `result` | `REPLAY` | `searching`/`ready` | neue Round, keine neue Kamera-Anfrage |
 | `error(no_marker)` | `RETRY` | `searching` | `searchingSince = now` |
 | `error(camera_*)`, `error(no_webgl)` | `RETRY` | `intro` | Seite neu laden (Kamera-Erlaubnis neu anfragen) |

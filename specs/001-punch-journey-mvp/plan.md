@@ -20,7 +20,7 @@ Bleu-Gym-Look. Details: [research.md](./research.md).
 **Primary Dependencies**: A-Frame 1.3.0 + AR.js 3.4.5 (vorhanden in `vendor/ar/`), qrcodejs 1.0.0
 (neu nach `vendor/`), Schrift Anton (OFL, neu nach `vendor/fonts/`). Keine npm-Abhängigkeiten.
 
-**Storage**: N/A (nur Speicher der laufenden Seite)
+**Storage**: nur der persönliche Rekord (eine Zahl) in `localStorage` auf dem Gerät, mit try/catch (research R14)
 
 **Testing**: `node --test` (Node ≥ 20) für `src/logic/`; Gerätetests nach
 [quickstart.md](./quickstart.md)
@@ -33,7 +33,7 @@ Bleu-Gym-Look. Details: [research.md](./research.md).
 Marker-Erkennung < 2 s
 
 **Constraints**: kritischer Pfad bis Startscreen ≤ 60 KB gzip; AR-Paket (~1,06 MB gzip) lädt im
-Hintergrund; keine Cookies/Storage; keine Laufzeit-CDNs
+Hintergrund; keine Cookies, Storage nur für den lokalen Rekord; keine Laufzeit-CDNs
 
 **Scale/Scope**: 2 Seiten (`index.html`, `marker.html`), 8 Phasen, ~10 JS-Module, ~600 Zeilen
 

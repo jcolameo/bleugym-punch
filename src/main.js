@@ -1,0 +1,112 @@
+// Verdrahtung: Zustand ↔ Screens ↔ AR ↔ Eingabe ↔ Sound.
+// Alle Entscheidungen trifft src/logic/state.js; hier passieren nur die Nebenwirkungen.
+
+import { initialState, reduce, timeLeft } from './logic/state.js';
+import { parseSrc } from './logic/env.js';
+import { createScreens } from './ui/screens.js';
+import { attachInput } from './ui/input.js';
+import { createAudio } from './ui/audio.js';
+import { preload, mount, hasWebGL } from './ar/loader.js';
+import { RECORD_KEY } from './config.js';
+
+const $ = id => document.getElementById(id);
+const now = () => performance.now();
+
+// Persönlicher Rekord nur auf dem Gerät; privates Surfen o. ä. → gilt nur für diesen Besuch
+function loadRecord() {
+  try { return Math.max(0, parseInt(localStorage.getItem(RECORD_KEY), 10) || 0); } catch (_) { return 0; }
+}
+function saveRecord(v) {
+  try { localStorage.setItem(RECORD_KEY, String(v)); } catch (_) { /* ignorieren */ }
+}
+
+let state = initialState({ src: parseSrc(location.search), inAppBrowser: false, record: loadRecord() });
+let game = null;
+let audio = null;
+
+const ui = createScreens({
+  onLinkClick: () => {},
+});
+
+function dispatch(event) {
+  const prev = state;
+  state = reduce(state, event);
+  if (state === prev) return;
+  effects(prev, state, event);
+  ui.render(state, prev);
+}
+
+function effects(prev, s, e) {
+  if (s.reload) { location.reload(); return; }
+
+  // Hinweise nur direkt nach der auslösenden Eingabe zeigen
+  if (s.notice && (e.type === 'TAP' || e.type === 'SWIPE' || e.type === 'IMPACT')) ui.showNotice(s.notice);
+
+  // Schlag beginnt: Handschuh-Animation, Treffer kommt über onImpact zurück
+  if (s.phase === 'punching' && prev.phase !== 'punching') {
+    const started = game?.punch(s.pendingPunch.side);
+    if (!started) setTimeout(() => dispatch({ type: 'IMPACT', now: now() }), 110);
+  }
+
+  if (s.phase === 'result' && prev.phase !== 'result' && s.round.newRecord) saveRecord(s.session.record);
+
+  if (e.type === 'IMPACT') {
+    if (s.lastPunch && s.lastPunch !== prev.lastPunch) {
+      const { power, side } = s.lastPunch;
+      audio?.thump(power);
+      game?.hit(power, side);
+      navigator.vibrate?.(20 + Math.round(power / 12));
+      ui.showPunch(power);
+    } else {
+      audio?.whoosh();
+    }
+  }
+}
+
+// ---------- Start ----------
+async function start() {
+  audio = createAudio(); // muss synchron im Tipp passieren (iOS)
+  dispatch({ type: 'START', webgl: hasWebGL() });
+  if (state.phase !== 'loading') return;
+  document.documentElement.classList.add('ar'); // am <html>, siehe styles/app.css
+  try {
+    game = await mount({
+      onCameraReady: () => dispatch({ type: 'CAMERA_READY', now: now() }),
+      onCameraError: kind => dispatch({ type: 'CAMERA_ERROR', kind }),
+      onMarker: found => dispatch({ type: found ? 'MARKER_FOUND' : 'MARKER_LOST', now: now() }),
+      onImpact: () => dispatch({ type: 'IMPACT', now: now() }),
+    });
+  } catch (err) {
+    console.error(err);
+    dispatch({ type: 'CAMERA_ERROR', kind: 'camera_failed' });
+  }
+}
+
+$('go').addEventListener('click', start);
+$('again').addEventListener('click', () => { audio?.resume(); dispatch({ type: 'REPLAY', now: now() }); });
+$('retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
+$('links-retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
+$('to-links').addEventListener('click', () => dispatch({ type: 'SHOW_LINKS' }));
+
+attachInput({
+  isActive: () => state.phase === 'searching' || state.phase === 'ready' || state.phase === 'punching',
+  onGesture: g => dispatch(g.type === 'swipe'
+    ? { type: 'SWIPE', power: g.power, side: g.side, now: now() }
+    : { type: 'TAP' }),
+});
+
+// Zeit-Takt für Timeouts (kein Marker, Grace-Zeit)
+(function loop() {
+  const t = now();
+  if (state.phase === 'searching' || state.phase === 'ready') dispatch({ type: 'TICK', now: t });
+  if (state.phase === 'searching' || state.phase === 'ready' || state.phase === 'punching') ui.showTime(timeLeft(state, t));
+  requestAnimationFrame(loop);
+})();
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) audio?.resume(); });
+
+// AR-Bibliotheken im Hintergrund laden, sobald der Startscreen steht
+const idle = window.requestIdleCallback || (cb => setTimeout(cb, 300));
+addEventListener('load', () => idle(() => preload().catch(err => console.warn('AR preload', err))));
+
+ui.render(state, null);

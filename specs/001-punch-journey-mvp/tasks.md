@@ -31,12 +31,12 @@ Statische Web-App im Repo-Wurzelverzeichnis: `index.html`, `marker.html`, `style
 
 **Purpose**: Projektgerüst, Aufräumen, Laufzeit-Abhängigkeiten lokal
 
-- [ ] T001 Ordner anlegen: `src/logic/`, `src/ar/`, `src/ui/`, `styles/`, `tests/`, `vendor/fonts/` (plan.md → Project Structure)
-- [ ] T002 [P] `package.json` anlegen mit `"name": "bleugym-punch"`, `"private": true`, `"type": "module"`, `"scripts": {"test": "node --test"}`, ohne Abhängigkeiten (research R9)
-- [ ] T003 [P] Alte Dateien aus dem Arbeitsstand entfernen: `gyro-version.html`, `qr.html`, `vendor/three.module.min.js` (bleiben im Tag `prototype-ar`; research R8)
-- [ ] T004 [P] Schrift Anton Regular (SIL OFL) als `vendor/fonts/anton-regular.woff2` ablegen, Lizenztext als `vendor/fonts/OFL.txt` (research R11)
-- [ ] T005 [P] qrcodejs 1.0.0 nach `vendor/qrcode.min.js` holen (bisher CDN in `marker.html`; research R11)
-- [ ] T006 [P] `src/config.js`: die 4 Links aus `contracts/url-and-links.md` (Reihenfolge, Label, URL, Event-`target`), `analyticsEndpoint: null`, Konstanten `PUNCHES_PER_ROUND = 3`, `MARKER_GRACE_MS = 1000`, `NO_MARKER_TIMEOUT_MS = 15000`
+- [X] T001 Ordner anlegen: `src/logic/`, `src/ar/`, `src/ui/`, `styles/`, `tests/`, `vendor/fonts/` (plan.md → Project Structure)
+- [X] T002 [P] `package.json` anlegen mit `"name": "bleugym-punch"`, `"private": true`, `"type": "module"`, `"scripts": {"test": "node --test"}`, ohne Abhängigkeiten (research R9)
+- [X] T003 [P] Alte Dateien aus dem Arbeitsstand entfernen: `gyro-version.html`, `qr.html`, `vendor/three.module.min.js` (bleiben im Tag `prototype-ar`; research R8)
+- [X] T004 [P] Schrift Anton Regular (SIL OFL) als `vendor/fonts/anton-regular.woff2` ablegen, Lizenztext als `vendor/fonts/OFL.txt` (research R11)
+- [X] T005 [P] qrcodejs 1.0.0 nach `vendor/qrcode.min.js` holen (bisher CDN in `marker.html`; research R11)
+- [X] T006 [P] `src/config.js`: die 4 Links aus `contracts/url-and-links.md` (Reihenfolge, Label, URL, Event-`target`), `analyticsEndpoint: null`, Konstanten `PUNCHES_PER_ROUND = 3`, `MARKER_GRACE_MS = 1000`, `NO_MARKER_TIMEOUT_MS = 15000`
 
 ---
 
@@ -46,9 +46,9 @@ Statische Web-App im Repo-Wurzelverzeichnis: `index.html`, `marker.html`, `style
 
 **⚠️ CRITICAL**: Keine Story-Arbeit vor Abschluss dieser Phase
 
-- [ ] T007 [P] `styles/app.css`: Design-Tokens auf `:root` (Schwarz `#000`, Petrol `#224D52`, Mint `#70DCBE`, Weiss; ein Radius `--r: 5px`), `@font-face` Anton mit `font-display: swap` und Fallback `Impact, 'Arial Narrow Bold', sans-serif`; Text Helvetica/Arial, min. 14 px; `[hidden]{display:none!important}`; `#error-popup{display:none!important}` (FR-019, FR-025, Constitution IV)
-- [ ] T008 [P] Test `tests/state.test.js`: Phasen und Übergänge aus `data-model.md` → Game State (Phasen, Übergänge), inkl. ungültige Events ändern nichts (FR-011)
-- [ ] T009 `src/logic/state.js`: `initialState(session)` und `reduce(state, event)` gemäss `contracts/logic-modules.md` und `data-model.md` → Game State; Zeit nur über Event-Feld `now` (hängt an T008)
+- [X] T007 [P] `styles/app.css`: Design-Tokens auf `:root` (Schwarz `#000`, Petrol `#224D52`, Mint `#70DCBE`, Weiss; ein Radius `--r: 5px`), `@font-face` Anton mit `font-display: swap` und Fallback `Impact, 'Arial Narrow Bold', sans-serif`; Text Helvetica/Arial, min. 14 px; `[hidden]{display:none!important}`; `#error-popup{display:none!important}` (FR-019, FR-025, Constitution IV)
+- [X] T008 [P] Test `tests/state.test.js`: Phasen und Übergänge aus `data-model.md` → Game State (Phasen, Übergänge), inkl. ungültige Events ändern nichts (FR-011)
+- [X] T009 `src/logic/state.js`: `initialState(session)` und `reduce(state, event)` gemäss `contracts/logic-modules.md` und `data-model.md` → Game State; Zeit nur über Event-Feld `now` (hängt an T008)
 
 **Checkpoint**: `npm test` grün für state; Design-Tokens vorhanden
 
@@ -62,29 +62,45 @@ Statische Web-App im Repo-Wurzelverzeichnis: `index.html`, `marker.html`, `style
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T010 [P] [US1] Test `tests/score.test.js`: `classifyGesture` (Tipp `dy<25` → `tap`; Wisch ab 60 px → `swipe`, Seite aus `startX` vs. `width/2`, siehe `data-model.md` Punch.side) und `punchPower` (gleiche Eingabe → gleicher Wert, Grenzen laut `data-model.md` Punch.power), `bucket`
-- [ ] T011 [P] [US1] Test `tests/verdict.test.js`: `data-model.md` Verdict.headline immer gleich; Verdict.tier-Grenzen 899/900/1599/1600/2299/2300; Verdict.line pro Stufe vorhanden
-- [ ] T012 [P] [US1] Test `tests/physics.test.js`: `stepPendulum` klingt ab (Dämpfung), `applyImpulse` erhöht Geschwindigkeit proportional zur Power, keine NaN bei `dt=0`
-- [ ] T013 [P] [US1] Test `tests/env.test.js`: `parseSrc` gemäss `data-model.md` Session.src (gültig, ungültig, fehlend → `direkt`); `deviceType` für iPhone/Android/Desktop-UA
+- [X] T010 [P] [US1] Test `tests/score.test.js`: `classifyGesture` (Tipp `dy<25` → `tap`; Wisch ab 60 px → `swipe`, Seite aus `startX` vs. `width/2`, siehe `data-model.md` Punch.side) und `punchPower` (gleiche Eingabe → gleicher Wert, Grenzen laut `data-model.md` Punch.power), `bucket`
+- [X] T011 [P] [US1] Test `tests/verdict.test.js`: `data-model.md` Verdict.headline immer gleich; Verdict.tier-Grenzen 899/900/1599/1600/2299/2300; Verdict.line pro Stufe vorhanden
+- [X] T012 [P] [US1] Test `tests/physics.test.js`: `stepPendulum` klingt ab (Dämpfung), `applyImpulse` erhöht Geschwindigkeit proportional zur Power, keine NaN bei `dt=0`
+- [X] T013 [P] [US1] Test `tests/env.test.js`: `parseSrc` gemäss `data-model.md` Session.src (gültig, ungültig, fehlend → `direkt`); `deviceType` für iPhone/Android/Desktop-UA
 
 ### Implementation for User Story 1
 
-- [ ] T014 [P] [US1] `src/logic/score.js`: `classifyGesture`, `punchPower` (research R5, ohne `Math.random`; `data-model.md` Punch.power), `bucket` (Grenzen aus `contracts/events.md`)
-- [ ] T015 [P] [US1] `src/logic/verdict.js`: `verdict(total)` → `data-model.md` Verdict.headline, Verdict.tier, Verdict.line; Platzhaltertexte aus research R7
-- [ ] T016 [P] [US1] `src/logic/physics.js`: `stepPendulum`, `applyImpulse` (aus `prototype-ar` `index.html:170–200` herausgelöst; research R8)
-- [ ] T017 [P] [US1] `src/logic/env.js`: `parseSrc` (`data-model.md` Session.src), `deviceType`
-- [ ] T018 [US1] `src/logic/state.js` erweitern: Round/Punch-Logik — `data-model.md` Round.punches (max. 3), Round.total, Punch.n, Session.bestTotal beim Übergang nach `result`, Session.hintShown nach erstem gezähltem Schlag; Grace-Regel `MARKER_GRACE_MS` bei `IMPACT` (research R6); Tests in `tests/state.test.js` ergänzen
-- [ ] T019 [P] [US1] `src/ui/audio.js`: `createAudio()` im Klick-Handler, `thump(power)`, `whoosh()` (aus `prototype-ar` `index.html:213–229`, Filter fix auf Sack)
-- [ ] T020 [US1] `src/ar/punch-game.js`: A-Frame-Komponente `punch-game` mit Boxsack (Petrol/Schwarz, Schriftzug „BLEU GYM" in Anton als Canvas-Textur bis Logo vorliegt), zwei Handschuhen in Markenfarben, Wandmontage; ohne Boxautomat/Ständer; Pendel über `src/logic/physics.js`; Methode `punch(side)` spielt Animation und ruft `onImpact()` bei 50 %; feuert `markerFound`/`markerLost` an Callback (research R8)
-- [ ] T021 [US1] `src/ar/loader.js`: `preload()` lädt `vendor/ar/aframe.min.js` und `vendor/ar/aframe-ar.js` nacheinander per `<script async>` (Promise); `mount(container, handlers)` fügt nach „Start" die `<a-scene arjs="sourceType: webcam; …">` mit `<a-marker type="pattern" url="vendor/ar/patt.hiro">` und `punch-game` ein; reicht `arjs-video-loaded` → `CAMERA_READY` und `camera-error` → `CAMERA_ERROR` weiter; Resize-Workaround übernehmen (research R1, R2)
-- [ ] T022 [US1] `src/ui/input.js`: Pointer-Events → `classifyGesture` → `SWIPE{power, side, now}` / `TAP`; ignoriert Ziele innerhalb von Overlays und Buttons; nur aktiv in Phase `ready`
-- [ ] T023 [US1] `index.html` neu: kein `<a-scene>`, keine Skripte im `<head>` ausser `styles/app.css`; Markup für Startscreen (Logo-Schriftzug, ein Satz „3 Schläge. Zeig, was du drauf hast.", Mint-Button „Start"), Lade-Overlay, HUD („n/3", Punktzahl des Schlags), Wisch-Geste, Ergebnis-Screen (Score, „Du musst noch trainieren!", Zusatzsatz, 4 gleich grosse Link-Buttons aus `src/config.js` mit `target="_blank" rel="noopener"`, „Nochmal"), kleine Datenschutz-Zeile (FR-024); Viewport ohne `user-scalable=no`; `<script type="module" src="src/main.js">`
-- [ ] T024 [US1] `src/ui/screens.js`: `render(state)` blendet je Phase das passende Overlay/HUD ein (`data-model.md` → Game State Phasen), zeigt Punktzahl-Pop, Zähler, Ergebnis mit `verdict()`; kurzes Bildwackeln bei Treffer, entfällt bei `prefers-reduced-motion` (FR-026)
-- [ ] T025 [US1] `src/main.js`: Session aus `env.js` (`data-model.md` Session.src, Session.inAppBrowser), `loader.preload()` nach erstem Paint, Start-Klick → Audio erstellen + `START` + `loader.mount`; Schleife `requestAnimationFrame` → `TICK{now}`; `SWIPE` → `punchGame.punch(side)`; `onImpact` → `IMPACT{now}` → bei gezähltem Schlag Sound, Pendel-Impuls, `navigator.vibrate?.(…)`; `REPLAY` ohne neue Kamera-Anfrage (FR-017)
-- [ ] T026 [US1] Styles für Startscreen, HUD, Ergebnis, Link-Buttons in `styles/app.css` ergänzen: Ergebnis inkl. 4 Links + „Nochmal" ohne Scrollen auf 375×667 (FR-014); keine Glow/Blur/Verläufe
+- [X] T014 [P] [US1] `src/logic/score.js`: `classifyGesture`, `punchPower` (research R5, ohne `Math.random`; `data-model.md` Punch.power), `bucket` (Grenzen aus `contracts/events.md`)
+- [X] T015 [P] [US1] `src/logic/verdict.js`: `verdict(total)` → `data-model.md` Verdict.headline, Verdict.tier, Verdict.line; Platzhaltertexte aus research R7
+- [X] T016 [P] [US1] `src/logic/physics.js`: `stepPendulum`, `applyImpulse` (aus `prototype-ar` `index.html:170–200` herausgelöst; research R8)
+- [X] T017 [P] [US1] `src/logic/env.js`: `parseSrc` (`data-model.md` Session.src), `deviceType`
+- [X] T018 [US1] `src/logic/state.js` erweitern: Round/Punch-Logik — `data-model.md` Round.punches (max. 3), Round.total, Punch.n, Session.bestTotal beim Übergang nach `result`, Session.hintShown nach erstem gezähltem Schlag; Grace-Regel `MARKER_GRACE_MS` bei `IMPACT` (research R6); Tests in `tests/state.test.js` ergänzen
+- [X] T019 [P] [US1] `src/ui/audio.js`: `createAudio()` im Klick-Handler, `thump(power)`, `whoosh()` (aus `prototype-ar` `index.html:213–229`, Filter fix auf Sack)
+- [X] T020 [US1] `src/ar/punch-game.js`: A-Frame-Komponente `punch-game` mit Boxsack (Petrol/Schwarz, Schriftzug „BLEU GYM" in Anton als Canvas-Textur bis Logo vorliegt), zwei Handschuhen in Markenfarben, Wandmontage; ohne Boxautomat/Ständer; Pendel über `src/logic/physics.js`; Methode `punch(side)` spielt Animation und ruft `onImpact()` bei 50 %; feuert `markerFound`/`markerLost` an Callback (research R8)
+- [X] T021 [US1] `src/ar/loader.js`: `preload()` lädt `vendor/ar/aframe.min.js` und `vendor/ar/aframe-ar.js` nacheinander per `<script async>` (Promise); `mount(container, handlers)` fügt nach „Start" die `<a-scene arjs="sourceType: webcam; …">` mit `<a-marker type="pattern" url="vendor/ar/patt.hiro">` und `punch-game` ein; reicht `arjs-video-loaded` → `CAMERA_READY` und `camera-error` → `CAMERA_ERROR` weiter; Resize-Workaround übernehmen (research R1, R2)
+- [X] T022 [US1] `src/ui/input.js`: Pointer-Events → `classifyGesture` → `SWIPE{power, side, now}` / `TAP`; ignoriert Ziele innerhalb von Overlays und Buttons; nur aktiv in Phase `ready`
+- [X] T023 [US1] `index.html` neu: kein `<a-scene>`, keine Skripte im `<head>` ausser `styles/app.css`; Markup für Startscreen (Logo-Schriftzug, ein Satz „3 Schläge. Zeig, was du drauf hast.", Mint-Button „Start"), Lade-Overlay, HUD („n/3", Punktzahl des Schlags), Wisch-Geste, Ergebnis-Screen (Score, „Du musst noch trainieren!", Zusatzsatz, 4 gleich grosse Link-Buttons aus `src/config.js` mit `target="_blank" rel="noopener"`, „Nochmal"), kleine Datenschutz-Zeile (FR-024); Viewport ohne `user-scalable=no`; `<script type="module" src="src/main.js">`
+- [X] T024 [US1] `src/ui/screens.js`: `render(state)` blendet je Phase das passende Overlay/HUD ein (`data-model.md` → Game State Phasen), zeigt Punktzahl-Pop, Zähler, Ergebnis mit `verdict()`; kurzes Bildwackeln bei Treffer, entfällt bei `prefers-reduced-motion` (FR-026)
+- [X] T025 [US1] `src/main.js`: Session aus `env.js` (`data-model.md` Session.src, Session.inAppBrowser), `loader.preload()` nach erstem Paint, Start-Klick → Audio erstellen + `START` + `loader.mount`; Schleife `requestAnimationFrame` → `TICK{now}`; `SWIPE` → `punchGame.punch(side)`; `onImpact` → `IMPACT{now}` → bei gezähltem Schlag Sound, Pendel-Impuls, `navigator.vibrate?.(…)`; `REPLAY` ohne neue Kamera-Anfrage (FR-017)
+- [X] T026 [US1] Styles für Startscreen, HUD, Ergebnis, Link-Buttons in `styles/app.css` ergänzen: Ergebnis inkl. 4 Links + „Nochmal" ohne Scrollen auf 375×667 (FR-014); keine Glow/Blur/Verläufe
 - [ ] T027 [US1] Gerätetest quickstart.md Szenarien 1–8 auf iPhone + Android, Ergebnis protokollieren in `specs/001-punch-journey-mvp/device-test.md` (Constitution VII)
 
 **Checkpoint**: Komplette Journey spielbar; `npm test` grün
+
+---
+
+## Phase 3b: Änderung nach erstem Gerätetest (05.12.2026) – US1
+
+**Anlass**: Jeremys iPhone-Test: Kamerabild halb schwarz; Wunsch nach mehr Versuchen + Score-System
+(spec FR-005, FR-017a; research R14; Constitution 1.1.0).
+
+- [X] T045 [US1] Fix Kamerabild nur teilweise sichtbar: Seite am `<html>` statt `<body>` fixieren, `<body>` im AR-Modus durchsichtig (`styles/app.css`, `src/main.js`); im Browser mit 720×1280- und 1280×720-Stream nachgestellt
+- [X] T046 [US1] `src/config.js`: `PUNCHES_PER_ROUND` ersetzen durch `ROUND_MS = 15000`, `MAX_PUNCHES = 10`, `RECORD_KEY = 'bleugym-punch:record'`
+- [X] T047 [P] [US1] Tests `tests/state.test.js` anpassen/ergänzen: `data-model.md` Round.startedAt (erster Wisch), Round.best, Round.newRecord, Session.record; Ende nach `ROUND_MS` (TICK in ready/searching, IMPACT danach zählt noch) und nach `MAX_PUNCHES`; REPLAY setzt Runde zurück, Rekord bleibt
+- [X] T048 [P] [US1] Tests `tests/verdict.test.js`: neue Verdict.tier-Grenzen 1499/1500/2999/3000/4999/5000 (`data-model.md` Verdict.tier)
+- [X] T049 [US1] `src/logic/state.js` + `src/logic/verdict.js` umsetzen, bis T047/T048 grün
+- [X] T050 [US1] `index.html`, `src/ui/screens.js`, `styles/app.css`: HUD mit Zähler „n/10" und Restzeit; Ergebnis mit bestem Schlag, Rekord und „Neuer Rekord!"; passt weiter auf 375×667
+- [X] T051 [US1] `src/main.js`: Rekord beim Start aus `localStorage` lesen (`data-model.md` Session.record), bei `newRecord` schreiben; beides in try/catch
+- [X] T052 [US1] Im Browser verifizieren (Zeitrunde, 10-Schläge-Ende, Rekord über Reload) und Gerätetest-Protokoll ergänzen
 
 ---
 

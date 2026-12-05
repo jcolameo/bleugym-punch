@@ -112,7 +112,8 @@ Tag `prototype-ar` erhalten).
 
 - **Decision**: `logic/track.js` erzeugt Ereignisobjekte (rein, testbar); `ui/track-sink.js`
   sendet sie per `navigator.sendBeacon` an einen konfigurierbaren Endpunkt. **Standard: kein
-  Endpunkt** → Ausgabe nur in der Konsole. Kein Cookie, kein localStorage, keine IDs.
+  Endpunkt** → Ausgabe nur in der Konsole. Kein Cookie, keine IDs; Ereignisse nutzen keinen Speicher
+  (der lokale Rekord aus R14 ist davon getrennt und wird nie gesendet).
 - **Rationale**: Ereignisse sind definiert (Vertrag in `contracts/events.md`), das Tool
   (z. B. Plausible, Umami) wählt Jeremy später, ohne Codeänderung ausser Konfiguration.
 
@@ -138,3 +139,18 @@ Tag `prototype-ar` erhalten).
 - **Decision**: Die Seite liegt im Repo-Wurzelverzeichnis (statisch, relative Pfade). Wohin
   veröffentlicht wird (bestehendes Repo `jcolameo/bleugym-punch` via Pages oder neues Repo), ist
   ein Schritt nach der Umsetzung und braucht Jeremys Freigabe. `dist/` wird nicht mehr benutzt.
+
+## R14 – Zeitrunde, bester Schlag, Rekord (Änderung 05.12.2026)
+
+- **Decision**: Runde startet mit dem ersten akzeptierten Wisch (`round.startedAt`), endet bei
+  `ROUND_MS = 15000` oder `MAX_PUNCHES = 10`. Ende wird in `TICK` (ready/searching) und nach jedem
+  `IMPACT` geprüft; ein Schlag, dessen Treffer nach Ablauf kommt, zählt noch (fair, max. ~110 ms).
+  Timer läuft weiter, wenn der Marker verloren geht. Fazit-Stufen nach Gesamtscore neu:
+  < 1500 / < 3000 / < 5000 / ≥ 5000.
+- **Rekord**: höchster Gesamtscore, `localStorage['bleugym-punch:record']`, Lesen/Schreiben in
+  try/catch (privates Surfen → nur für den Besuch). Die Logik (`newRecord`) ist rein in `state.js`;
+  `main.js` liest beim Start und schreibt nur bei neuem Rekord.
+- **Rationale**: Jeremys Wunsch nach mehr Versuchen + Score-System; Zeitlimit hält die Journey kurz
+  (≈ 15 s Spiel + Ergebnis).
+- **Alternatives considered**: 5 oder 10 feste Schläge (weniger Spannung), Online-Bestenliste
+  (Backend, Datenschutz – Constitution VI).

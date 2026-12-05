@@ -9,7 +9,7 @@ Website, Shop). Alle Projektdokumente sind auf Deutsch.
 ### I. Die Journey ist der Massstab
 
 Jedes Feature MUSS einem der sechs Journey-Schritte dienen:
-01 Discover (Merch) → 02 Scan → 03 AR/Game → 04 Play (genau 3 Versuche) → 05 Result → 06 Next Step
+01 Discover (Merch) → 02 Scan → 03 AR/Game → 04 Play (kurze Zeitrunde) → 05 Result → 06 Next Step
 (Linkseite). Was keinem Schritt dient, wird nicht gebaut. Vom Scan bis zur Linkseite SOLL eine
 Person in unter ca. 60 Sekunden kommen.
 
@@ -59,7 +59,7 @@ Zielplattformen sind iPhone Safari und Android Chrome (aktuelle und vorletzte Ha
 - Ein Ziel: der Boxsack. Keine Entwickler-Schalter, Einstellungen oder Debug-UI für Endnutzer.
 - Keine Accounts, kein Backend, kein Leaderboard im MVP.
 - Keine personenbezogenen Daten. Analytics nur cookielos und anonym.
-- Zustand ist eine explizite Zustandsmaschine (Intro → Kamera → Versuch 1–3 → Ergebnis →
+- Zustand ist eine explizite Zustandsmaschine (Intro → Kamera → Zeitrunde → Ergebnis →
   Linkseite), keine verstreuten Flags.
 
 ### VII. Verifikation auf echten Geräten
@@ -96,6 +96,7 @@ empfahl anders. Am 05.12.2026 hat Jeremy entschieden:
 | AR | Kein AR im MVP | AR im Kern | Abbruch bei Kamera-Erlaubnis, Tracking-Probleme |
 | Next Step | Ein dominanter WhatsApp-CTA | Linkseite mit 4 Buttons | Gleichwertige Optionen konkurrieren |
 | Score | Ehrlicher Score, gestufte Sprüche | Forced Loss | Fällt auf, wenn Leute vergleichen |
+| Play | Genau 3 Versuche | Zeitrunde 15 s, max. 10 Schläge; bester Schlag + Rekord (1.1.0) | Längere Spielzeit bis zur Linkseite |
 
 Diese Risiken werden im ersten Test mit echten Personen gezielt beobachtet.
 
@@ -107,4 +108,4 @@ Diese Risiken werden im ersten Test mit echten Personen gezielt beobachtet.
 - Jeder Plan (`plan.md`) prüft im „Constitution Check" alle sieben Prinzipien. Verstösse müssen
   begründet oder behoben werden.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 1.1.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05

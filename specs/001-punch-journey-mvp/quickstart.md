@@ -17,7 +17,7 @@ Erwartet: alle Tests grün (Zustandsmaschine, Score, Fazit, Physik, Umgebung, Ev
 ## 2. Lokal auf dem Handy starten
 
 ```bash
-python3 serve.py  # HTTPS mit Dev-Zertifikat, gibt "Läuft: https://<LAN-IP>:8443" aus
+uv run --no-project --python 3.14 serve.py   # HTTPS (TLS 1.3); gibt "Läuft: https://<LAN-IP>:8443" aus
 ```
 
 Am Laptop `https://<LAN-IP>:8443/marker.html` öffnen, mit dem Handy den QR scannen,
