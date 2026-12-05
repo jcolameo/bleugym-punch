@@ -34,14 +34,15 @@
     <div id="qr"></div>
     <p class="url" id="url"></p>
     <div class="modes" role="group" aria-label="Version">
-      <button type="button" data-mode="mindar" aria-pressed="true">Bild-Tracking</button>
-      <button type="button" data-mode="hiro" aria-pressed="false">HIRO-Marker</button>
+      <button type="button" data-mode="gloves" aria-pressed="true">Handschuhe</button>
+      <button type="button" data-mode="glovesqr" aria-pressed="false">Handschuhe-QR</button>
+      <button type="button" data-mode="hiro" aria-pressed="false">HIRO</button>
     </div>
     <p>Mit der <b>Kamera-App</b> scannen, Link antippen, „Start" tippen und Kamera erlauben.</p>
   </div>
   <div class="col target">
     <span class="step">2 · Anvisieren</span>
-    <img id="target" src="spike/targets/gloves-qr-shirt.png" alt="Boxhandschuhe (Bild-Marker)">
+    <img id="target" src="spike/targets/gloves.png" alt="Boxhandschuhe (Bild-Marker)">
     <p id="hint">Handy auf die Handschuhe richten, dann nach oben wischen.</p>
   </div>
 <script src="vendor/qrcode.min.js"></script>
@@ -49,26 +50,31 @@
   // QR zeigt immer auf GitHub Pages (echtes HTTPS, ohne lokalen Server)
   const base = 'https://jcolameo.github.io/bleugym-punch/';
   const MODES = {
-    mindar: { url: base + '?ar=mindar', img: 'spike/targets/gloves-qr-shirt.png', alt: 'Boxhandschuhe (Bild-Marker)',
+    // Reines Handschuh-Bild ohne QR-Raster (Marker: spike/targets/gloves.mind)
+    gloves: { url: base + '?ar=mindar&target=gloves', img: 'spike/targets/gloves.png', alt: 'Boxhandschuhe (Bild-Marker)',
               hint: 'Handy auf die Handschuhe richten, dann nach oben wischen.' },
+    // Handschuhe als Halbton-QR (Marker: spike/targets/gloves-qr.mind) – das Bild ist selbst auch ein QR
+    glovesqr: { url: base + '?ar=mindar', img: 'spike/targets/gloves-qr-shirt.png', alt: 'Boxhandschuhe als Halbton-QR',
+              hint: 'Handy auf die Handschuhe richten, dann nach oben wischen. (Das Bild ist selbst auch ein QR-Code.)' },
     hiro: { url: base, img: 'vendor/ar/hiro.png', alt: 'HIRO-Marker',
             hint: 'Handy auf den HIRO-Marker richten, dann nach oben wischen.' },
   };
   const box = document.getElementById('qr');
-  const qr = new QRCode(box, { text: MODES.mindar.url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
+  const qr = new QRCode(box, { text: MODES.gloves.url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
   function show(mode) {
     const m = MODES[mode];
     qr.clear(); qr.makeCode(m.url);
     document.getElementById('url').textContent = m.url;
     const t = document.getElementById('target'); t.src = m.img; t.alt = m.alt;
-    t.style.imageRendering = mode === 'hiro' ? 'auto' : 'pixelated';
+    t.style.imageRendering = mode === 'glovesqr' ? 'pixelated' : 'auto';
     t.style.background = mode === 'hiro' ? '#fff' : 'none';
     t.style.padding = mode === 'hiro' ? '40px' : '0';
     document.getElementById('hint').textContent = m.hint;
     for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   }
   for (const b of document.querySelectorAll('.modes button')) b.addEventListener('click', () => show(b.dataset.mode));
-  show(new URLSearchParams(location.search).get('mode') === 'hiro' ? 'hiro' : 'mindar');
+  const want = new URLSearchParams(location.search).get('mode');
+  show(MODES[want] ? want : 'gloves');
 </script>
 </body>
 </html>
