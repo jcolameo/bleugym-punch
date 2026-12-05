@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLEU GYM Punch – QR</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Anton'; src: url('vendor/fonts/anton-regular.woff2') format('woff2'); font-display: swap; }
+  :root { --mint: #70dcbe; --petrol: #224d52; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #000; color: #fff; font: 16px/1.45 Helvetica, Arial, sans-serif;
+    display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: center; padding: 24px 16px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 420px; text-align: center; }
+  h1 { font: 400 44px/0.95 Anton, Impact, sans-serif; text-transform: uppercase; margin: 0; letter-spacing: .01em; }
+  h1 span { color: var(--mint); }
+  .step { font: 400 18px/1 Anton, Impact, sans-serif; text-transform: uppercase; color: var(--mint); letter-spacing: .06em; }
+  #qr { background: #fff; padding: 20px; border-radius: 5px; }
+  #qr img, #qr canvas { display: block; }
+  .url { font-size: 14px; color: rgba(255,255,255,.72); word-break: break-all; margin: 0; }
+  .modes { display: flex; gap: 8px; }
+  .modes button { font: 700 14px Helvetica, Arial, sans-serif; color: #fff; background: var(--petrol); border: 2px solid transparent;
+    border-radius: 5px; padding: 10px 14px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--mint); color: #000; }
+  .target img { width: min(320px, 80vw); height: auto; display: block; image-rendering: pixelated; }
+  p { margin: 0; }
+  @media print { body { background: #fff; color: #000; } .modes { display: none; } }
+</style>
+</head>
+<body>
+  <div class="col">
+    <h1>Bleu Gym <span>Punch</span></h1>
+    <span class="step">1 · Scannen</span>
+    <div id="qr"></div>
+    <p class="url" id="url"></p>
+    <div class="modes" role="group" aria-label="Version">
+      <button type="button" data-mode="mindar" aria-pressed="true">Bild-Tracking</button>
+      <button type="button" data-mode="hiro" aria-pressed="false">HIRO-Marker</button>
+    </div>
+    <p>Mit der <b>Kamera-App</b> scannen, Link antippen, „Start" tippen und Kamera erlauben.</p>
+  </div>
+  <div class="col target">
+    <span class="step">2 · Anvisieren</span>
+    <img id="target" src="spike/targets/gloves-qr-shirt.png" alt="Boxhandschuhe (Bild-Marker)">
+    <p id="hint">Handy auf die Handschuhe richten, dann nach oben wischen.</p>
+  </div>
+<script src="vendor/qrcode.min.js"></script>
+<script>
+  const base = new URL('./', location.href).href;
+  const MODES = {
+    mindar: { url: base + '?ar=mindar', img: 'spike/targets/gloves-qr-shirt.png', alt: 'Boxhandschuhe (Bild-Marker)',
+              hint: 'Handy auf die Handschuhe richten, dann nach oben wischen.' },
+    hiro: { url: base, img: 'vendor/ar/hiro.png', alt: 'HIRO-Marker',
+            hint: 'Handy auf den HIRO-Marker richten, dann nach oben wischen.' },
+  };
+  const box = document.getElementById('qr');
+  const qr = new QRCode(box, { text: MODES.mindar.url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
+  function show(mode) {
+    const m = MODES[mode];
+    qr.clear(); qr.makeCode(m.url);
+    document.getElementById('url').textContent = m.url;
+    const t = document.getElementById('target'); t.src = m.img; t.alt = m.alt;
+    t.style.imageRendering = mode === 'hiro' ? 'auto' : 'pixelated';
+    t.style.background = mode === 'hiro' ? '#fff' : 'none';
+    t.style.padding = mode === 'hiro' ? '40px' : '0';
+    document.getElementById('hint').textContent = m.hint;
+    for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  }
+  for (const b of document.querySelectorAll('.modes button')) b.addEventListener('click', () => show(b.dataset.mode));
+  show(new URLSearchParams(location.search).get('mode') === 'hiro' ? 'hiro' : 'mindar');
+</script>
+</body>
+</html>
