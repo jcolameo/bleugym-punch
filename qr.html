@@ -46,7 +46,8 @@
   </div>
 <script src="vendor/qrcode.min.js"></script>
 <script>
-  const base = new URL('./', location.href).href;
+  // QR zeigt immer auf GitHub Pages (echtes HTTPS, ohne lokalen Server)
+  const base = 'https://jcolameo.github.io/bleugym-punch/';
   const MODES = {
     mindar: { url: base + '?ar=mindar', img: 'spike/targets/gloves-qr-shirt.png', alt: 'Boxhandschuhe (Bild-Marker)',
               hint: 'Handy auf die Handschuhe richten, dann nach oben wischen.' },
