@@ -1,10 +1,11 @@
-// Zentrale Konfiguration. Links: specs/001-punch-journey-mvp/contracts/url-and-links.md
+// Zentrale Konfiguration. Links: specs/003-link-hierarchy/contracts/link-hierarchy.md
+// Reihenfolge im Array = sichtbare Reihenfolge = DOM- und Fokusreihenfolge (FR-001, FR-005).
 
 export const LINKS = Object.freeze([
-  { label: 'Gratis-Probetraining', url: 'https://www.bleugym.ch/probetraining', target: 'probetraining' },
-  { label: 'Instagram', url: 'https://www.instagram.com/bleu_gym/', target: 'instagram' },
-  { label: 'Website', url: 'https://www.bleugym.ch/', target: 'website' },
+  { label: 'Gratis Probetraining', url: 'https://www.bleugym.ch/probetraining', target: 'probetraining', primary: true },
   { label: 'Shop', url: 'https://www.bleugym.ch/category/all-products', target: 'shop' },
+  { label: 'Webseite', url: 'https://www.bleugym.ch/', target: 'website' },
+  { label: 'Folge uns auf Instagram', url: 'https://www.instagram.com/bleu_gym/', target: 'instagram' },
 ]);
 
 // null = Ereignisse nur in der Konsole (research R10)

@@ -86,3 +86,26 @@ Beobachtungen (Gefühl, Grösse von Sack/Handschuhen, Ruckeln, Hitze, Verständl
 | 9b | Danach Kamera in den Einstellungen erlauben → „Nochmal versuchen" → Spiel startet | | |
 | 10 | Link in **Instagram** öffnen (z. B. per DM an dich selbst): Hinweis auf Startscreen, „Link kopieren" funktioniert | | |
 | 11 | Kamera **nicht** auf den Marker richten, 15 s warten: Tipps + „Zu den Links"; „Nochmal versuchen" → Suche | | |
+
+## Feature 003 – Linkhierarchie und Teilen
+
+### Vorab im Browser geprüft (Abacus, 07.12.2026, Edge headless, 375 × 667 px)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Reihenfolge und Beschriftung auf `#result` und `#links` | ✅ Probetraining → Shop → Webseite → Instagram |
+| Genau ein primärer Link, drei sekundäre | ✅ 1× `btn-primary`, 3× `btn-link` |
+| Alle Links `target="_blank" rel="noopener"` | ✅ |
+| `#result` ohne Scrollen bei 375 × 667 px (inkl. „Nochmal" und „Highscore teilen") | ✅ `scrollHeight` = `clientHeight` = 667, „Nochmal" endet bei 596 px |
+| Zusätzlich mit „Neuer Rekord!"-Badge und zweizeiligem Spruch | ✅ „Nochmal" endet bei 625 px, Fussnote ausgeblendet |
+| `#links` zeigt dieselbe Liste, keine Teilen-Aktion | ✅ |
+| Teilen-Text und URL-Bereinigung | ✅ `node --test` (6 Tests) |
+| **Teilen-Menü, Kopieren und markierbarer Text auf echtem Gerät** | **NICHT GETESTET** – braucht iPhone/Android |
+
+### T025 – Szenarien 12–14 (Jeremy)
+
+| # | Szenario | iPhone | Android |
+|---|---|---|---|
+| 12 | Ergebnis: „Highscore teilen" → Geräte-Menü, Text nennt den angezeigten Rekord, Link ohne `?src=`/`?debug=` | | |
+| 13 | Teilen abbrechen → Ergebnis bleibt; Teilen erneut → „Kopieren" → eingefügter Text stimmt | | |
+| 14 | Ergebnis bei 375 × 667 px (iPhone SE): vier Links, „Nochmal" und „Highscore teilen" ohne Scrollen | | |

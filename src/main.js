@@ -8,6 +8,7 @@ import { attachInput } from './ui/input.js';
 import { createAudio } from './ui/audio.js';
 import { preload, mount, hasWebGL } from './ar/loader.js';
 import { RECORD_KEY } from './config.js';
+import { shareText, publicUrl } from './logic/share.js';
 
 const $ = id => document.getElementById(id);
 const now = () => performance.now();
@@ -116,6 +117,26 @@ $('again').addEventListener('click', () => { audio?.resume(); dispatch({ type: '
 $('retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
 $('links-retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
 $('to-links').addEventListener('click', () => dispatch({ type: 'SHOW_LINKS' }));
+// Highscore teilen: Geräte-Menü → Clipboard → markierbarer Text (contracts/share.md)
+$('share').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  const text = shareText(state.session.record);
+  const url = publicUrl(location.href);
+
+  if (navigator.share) {
+    try { await navigator.share({ title: 'BLEU GYM Punch', text, url }); return; }
+    catch (err) { if (err?.name === 'AbortError') return; }
+  }
+
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    btn.textContent = 'Kopiert ✓';
+  } catch (_) {
+    const p = $('share-text');
+    p.textContent = `${text} ${url}`;
+    p.hidden = false;
+  }
+});
 // In-App-Browser: Link kopieren, damit man ihn in Safari/Chrome einfügen kann
 for (const id of ['copy-link', 'e-copy-link']) {
   $(id).addEventListener('click', async e => {
