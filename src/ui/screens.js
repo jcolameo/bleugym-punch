@@ -54,7 +54,8 @@ export function createScreens({ onLinkClick, device = 'other' }) {
     const from = nav.closest('section').id === 'result' ? 'result' : 'links';
     for (const l of LINKS) {
       const a = document.createElement('a');
-      a.className = 'btn btn-link';
+      // Genau ein primärer Link (Probetraining), alle anderen im gleichen Sekundärstil (FR-002)
+      a.className = l.primary ? 'btn btn-primary' : 'btn btn-link';
       a.href = l.url;
       a.target = '_blank';
       a.rel = 'noopener';
@@ -97,6 +98,10 @@ export function createScreens({ onLinkClick, device = 'other' }) {
       $('r-best').textContent = s.round.best;
       $('r-record').textContent = s.session.record;
       $('r-new').hidden = !s.round.newRecord;
+      // Teilen-Aktion bei jedem neuen Ergebnis zurücksetzen (Text, Bestätigung, Fallback-Text)
+      $('share').textContent = 'Highscore teilen';
+      $('share-text').hidden = true;
+      $('share-text').textContent = '';
     }
 
     if (s.phase === 'error') {

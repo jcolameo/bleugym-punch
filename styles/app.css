@@ -130,26 +130,43 @@ html.ar body {
 
 /* Ergebnis + Links */
 #result { justify-content: flex-start; }
-#result .inner { gap: 12px; margin: auto 0; }
+#result .inner { gap: 8px; margin: auto 0; }
 #result .kicker { font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); margin: 0; }
-#result .score { font-size: clamp(72px, 22vw, 104px); color: var(--mint); }
-#result .headline { font-size: clamp(30px, 9vw, 40px); }
+#result .score { font-size: clamp(52px, 16vw, 80px); color: var(--mint); }
+#result .headline { font-size: clamp(28px, 8.5vw, 38px); }
 #result .line { margin: 0; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
-.stats div { border: 2px solid var(--petrol); border-radius: var(--r); padding: 6px 8px; }
+.stats div { border: 2px solid var(--petrol); border-radius: var(--r); padding: 4px 8px; }
 .stats dt { font-size: 14px; color: var(--ink-dim); }
-.stats dd { margin: 0; font: 400 28px/1.1 var(--display); }
+.stats dd { margin: 0; font: 400 22px/1.1 var(--display); }
 .badge {
   align-self: center;
   margin: 0;
   background: var(--mint);
   color: var(--black);
   border-radius: var(--r);
-  padding: 4px 12px;
-  font: 400 20px/1.2 var(--display);
+  padding: 2px 12px;
+  font: 400 18px/1.2 var(--display);
   text-transform: uppercase;
 }
-.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.links { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.links .btn { min-height: 44px; padding: 8px 16px; }
+#result #again, #result #share { min-height: 44px; }
+.share-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--white);
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Kleine Höhen: Fussnote weglassen, damit alle Aktionen ohne Scrollen passen (FR-005) */
+@media (max-height: 700px) {
+  #result { padding-top: calc(var(--safe-top) + 12px); padding-bottom: calc(var(--safe-bottom) + 12px); }
+  #result .small { display: none; }
+}
 
 /* Fehler */
 #error .display { font-size: 36px; }

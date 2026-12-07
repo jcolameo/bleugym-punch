@@ -1,0 +1,27 @@
+# --- Schlüssel & Zertifikate (serve.py erzeugt cert.pem/key.pem) ---
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# --- Umgebungsvariablen / Zugangsdaten ---
+.env
+.env.*
+*.secret*
+
+# --- Interne Dokumente (nur lokal, nicht veröffentlichen) ---
+docs/PRODUCT_AUDIT.md
+docs/internal/
+
+# --- Lokale Claude-/Editor-Einstellungen ---
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# --- Build/Deploy & System ---
+# Alter Deploy-Ordner (eigenes Git-Repo)
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
