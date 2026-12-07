@@ -31,6 +31,12 @@ optional [Claude Code](https://claude.com/claude-code). Spec-Kit-CLI (nur für `
 `uv tool install specify-cli --from "git+https://github.com/github/spec-kit.git@v1.4.8"`.
 Die `/speckit-*`-Befehle für Claude liegen schon im Repo (`.claude/skills/`).
 
+## Mit mehreren KI-Agenten (Herdr)
+
+Regeln und Rollenverteilung für Claude Code, Codex und Abacus: **`AGENTS.md`**
+(Codex liest sie automatisch, Claude Code über `CLAUDE.md`, Abacus: „Lies zuerst AGENTS.md").
+Spec-Kit ist für Claude (`.claude/skills/`) und Codex (`.agents/skills/`) eingerichtet.
+
 ## Häufige Befehle
 
 ```bash
