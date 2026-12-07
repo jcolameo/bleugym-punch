@@ -154,7 +154,7 @@ Statische Web-App im Repo-Wurzelverzeichnis: `index.html`, `marker.html`, `style
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T041 [P] Ladebudget messen (quickstart.md §4): kritischer Pfad ≤ 60 KB gzip, Startscreen < 1,5 s „Fast 4G"; Ergebnis in `specs/001-punch-journey-mvp/device-test.md`
-- [ ] T042 [P] `README.md` im Repo-Wurzelverzeichnis: Zweck, `npm test`, `python3 serve.py`, Verweis auf `specs/001-punch-journey-mvp/quickstart.md`
+- [X] T042 [P] `README.md` im Repo-Wurzelverzeichnis: Zweck, `npm test`, `python3 serve.py`, Verweis auf `specs/001-punch-journey-mvp/quickstart.md`
 - [ ] T043 Prinzip-IV-Durchsicht: keine Farben ausserhalb der Tokens, kein Glow/Blur/Verlauf, ein Radius, Schrift ≥ 14 px in `styles/app.css`, `index.html`, `marker.html`
 - [ ] T044 quickstart.md komplett (Szenarien 1–13) auf beiden Geräten durchlaufen und `device-test.md` abschliessen
 
