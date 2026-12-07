@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>BLEU GYM Punch</title>
-<meta name="description" content="Drei Schläge auf den Bleu-Gym-Boxsack in AR.">
+<meta name="description" content="15 Sekunden, so viele Schläge wie möglich: der Bleu-Gym-Boxsack in AR.">
 <link rel="icon" href="data:,">
 <link rel="preload" href="vendor/fonts/anton-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/app.css">
@@ -34,11 +34,12 @@
 <section class="screen" id="start">
   <div class="inner">
     <h1 class="display wordmark">Bleu Gym<br><span class="mint">Punch</span></h1>
-    <p class="lead">3 Schläge. Zeig, was du drauf hast.</p>
-    <p class="note" id="inapp" hidden>
-      Du bist in einer App (z.&nbsp;B. Instagram). Für die Kamera öffne den Link im Browser:
-      <b>⋯ → Im Browser öffnen</b>. Du kannst es auch hier versuchen.
-    </p>
+    <p class="lead">15 Sekunden. Zeig, was du drauf hast.</p>
+    <div class="note" id="inapp" hidden>
+      <p>Du bist in einer App (z.&nbsp;B. Instagram). Dort ist die Kamera oft gesperrt. Öffne den Link
+      im Browser: <b>⋯ → Im Browser öffnen</b>. Du kannst es auch hier versuchen.</p>
+      <button class="btn-text" id="copy-link" type="button">Link kopieren</button>
+    </div>
     <button class="btn btn-primary" id="go" type="button">Start</button>
     <p class="small">Danach fragt dein Handy nach der Kamera. Das Kamerabild bleibt auf deinem Handy.</p>
   </div>
@@ -70,11 +71,12 @@
   </div>
 </section>
 
-<!-- ===== Fehler (verfeinert in US2) ===== -->
+<!-- ===== Fehler (User Story 2: nie eine Sackgasse) ===== -->
 <section class="screen" id="error" hidden>
   <div class="inner">
     <p class="display" id="e-title">Das hat nicht geklappt</p>
     <p id="e-text"></p>
+    <button class="btn-text" id="e-copy-link" type="button" hidden>Link kopieren</button>
     <button class="btn btn-primary" id="retry" type="button">Nochmal versuchen</button>
     <button class="btn-text" id="to-links" type="button">Zu den Links</button>
   </div>

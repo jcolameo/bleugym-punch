@@ -122,6 +122,8 @@ html.ar body {
 #start .wordmark { font-size: clamp(56px, 18vw, 84px); }
 #start .lead { font-size: 18px; margin: 0; }
 #start .note { background: var(--petrol); border-radius: var(--r); padding: 12px; font-size: 14px; text-align: left; margin: 0; }
+#start .note p { margin: 0; }
+#start .note .btn-text, #error .btn-text { font-size: 14px; min-height: 44px; padding: 8px 0; }
 
 /* Laden / Kamera */
 #loading .display { font-size: 36px; }

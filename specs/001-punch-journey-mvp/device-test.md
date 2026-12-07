@@ -62,3 +62,27 @@ Beobachtungen (Gefühl, Grösse von Sack/Handschuhen, Ruckeln, Hitze, Verständl
 | Timer in den letzten 5 s hervorgehoben | ✅ |
 | Ergebnis auf 375×667 ohne Scrollen | ✅ |
 | Echtes Gerät nach der Änderung | **NICHT GETESTET** |
+
+## Phase 4 / User Story 2 – Fehlerfälle
+
+### Vorab im Browser geprüft (Claude, 07.12.2026, Chrome, Fehler simuliert)
+
+| Fall | Meldung | Weiter | Ergebnis |
+|---|---|---|---|
+| Kamera verweigert (HIRO) | „Kamera blockiert" + Anleitung je Gerät | 1 Tipp → 4 Links; „Nochmal versuchen" lädt neu → Startscreen | ✅ |
+| Kamera verweigert (Bild-Tracking) | „Kamera blockiert" | 1 Tipp → 4 Links | ✅ |
+| Keine Kamera-API | „Keine Kamera verfügbar" | 1 Tipp → 4 Links | ✅ |
+| Kein WebGL | „Kein 3D möglich" | 1 Tipp → 4 Links | ✅ |
+| 15 s kein Marker | „Kein Marker gefunden" nach 15,3 s | „Nochmal versuchen" → Suche ohne Neuladen | ✅ |
+| Instagram-Browser (UA simuliert) | Hinweis auf Startscreen + „Link kopieren"; Kamera-Fehler → In-App-Text | 1 Tipp → 4 Links | ✅ |
+| Technische Fehlertexte / AR.js-Popup sichtbar | – | – | ✅ nie |
+| **Echtes Gerät** | | | **NICHT GETESTET** |
+
+### T034 – Szenarien 9–11 (Jeremy)
+
+| # | Szenario | iPhone | Android |
+|---|---|---|---|
+| 9 | „Start" → Kamera **ablehnen**: verständliche Meldung, kein technischer Text; „Zu den Links" | | |
+| 9b | Danach Kamera in den Einstellungen erlauben → „Nochmal versuchen" → Spiel startet | | |
+| 10 | Link in **Instagram** öffnen (z. B. per DM an dich selbst): Hinweis auf Startscreen, „Link kopieren" funktioniert | | |
+| 11 | Kamera **nicht** auf den Marker richten, 15 s warten: Tipps + „Zu den Links"; „Nochmal versuchen" → Suche | | |

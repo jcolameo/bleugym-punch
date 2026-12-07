@@ -112,15 +112,15 @@ Statische Web-App im Repo-Wurzelverzeichnis: `index.html`, `marker.html`, `style
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T028 [P] [US2] Tests in `tests/env.test.js`: `isInAppBrowser` (`data-model.md` Session.inAppBrowser) für Instagram-, Facebook-, TikTok-, Line-UA → true; Safari/Chrome → false
-- [ ] T029 [P] [US2] Tests in `tests/state.test.js`: alle `error`-Arten aus `data-model.md` Game State, `NO_MARKER_TIMEOUT_MS`, `RETRY`/`SHOW_LINKS`/`links`-Übergänge
+- [X] T028 [P] [US2] Tests in `tests/env.test.js`: `isInAppBrowser` (`data-model.md` Session.inAppBrowser) für Instagram-, Facebook-, TikTok-, Line-UA → true; Safari/Chrome → false
+- [X] T029 [P] [US2] Tests in `tests/state.test.js`: alle `error`-Arten aus `data-model.md` Game State, `NO_MARKER_TIMEOUT_MS`, `RETRY`/`SHOW_LINKS`/`links`-Übergänge
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] `src/logic/env.js`: `isInAppBrowser(ua)` (research R3)
-- [ ] T031 [US2] `src/logic/state.js`: Fehler- und `links`-Übergänge vervollständigen (`data-model.md` Game State), bis T029 grün
-- [ ] T032 [US2] `src/main.js` + `src/ar/loader.js`: WebGL-Prüfung vor `START` → `CAMERA_ERROR{no_webgl}`; fehlende `navigator.mediaDevices` → `camera_unavailable`; `camera-error`-Mapping `NotAllowedError` → `camera_denied`, sonst `camera_failed` (research R3); `RETRY` aus Kamera-Fehlern lädt die Seite neu
-- [ ] T033 [US2] `index.html` + `src/ui/screens.js`: Fehler-Overlay mit Text pro Art (ohne technische Fehlernamen), Buttons „Nochmal versuchen" und „Zu den Links"; `links`-Ansicht mit den 4 Links; In-App-Hinweis auf dem Startscreen („Für AR im Browser öffnen: ⋯ → Im Browser öffnen"), Weitermachen bleibt möglich; Hinweis-Overlay nach 15 s ohne Marker (Licht, Abstand, Marker ganz im Bild)
+- [X] T030 [US2] `src/logic/env.js`: `isInAppBrowser(ua)` (research R3)
+- [X] T031 [US2] `src/logic/state.js`: Fehler- und `links`-Übergänge vervollständigen (`data-model.md` Game State), bis T029 grün
+- [X] T032 [US2] `src/main.js` + `src/ar/loader.js`: WebGL-Prüfung vor `START` → `CAMERA_ERROR{no_webgl}`; fehlende `navigator.mediaDevices` → `camera_unavailable`; `camera-error`-Mapping `NotAllowedError` → `camera_denied`, sonst `camera_failed` (research R3); `RETRY` aus Kamera-Fehlern lädt die Seite neu
+- [X] T033 [US2] `index.html` + `src/ui/screens.js`: Fehler-Overlay mit Text pro Art (ohne technische Fehlernamen), Buttons „Nochmal versuchen" und „Zu den Links"; `links`-Ansicht mit den 4 Links; In-App-Hinweis auf dem Startscreen („Für AR im Browser öffnen: ⋯ → Im Browser öffnen"), Weitermachen bleibt möglich; Hinweis-Overlay nach 15 s ohne Marker (Licht, Abstand, Marker ganz im Bild)
 - [ ] T034 [US2] Gerätetest quickstart.md Szenarien 9–11 auf iPhone + Android in `specs/001-punch-journey-mvp/device-test.md`
 
 **Checkpoint**: US1 + US2 funktionieren unabhängig

@@ -2,7 +2,7 @@
 // Alle Entscheidungen trifft src/logic/state.js; hier passieren nur die Nebenwirkungen.
 
 import { initialState, reduce, timeLeft } from './logic/state.js';
-import { parseSrc } from './logic/env.js';
+import { parseSrc, isInAppBrowser, deviceType } from './logic/env.js';
 import { createScreens } from './ui/screens.js';
 import { attachInput } from './ui/input.js';
 import { createAudio } from './ui/audio.js';
@@ -20,11 +20,13 @@ function saveRecord(v) {
   try { localStorage.setItem(RECORD_KEY, String(v)); } catch (_) { /* ignorieren */ }
 }
 
-let state = initialState({ src: parseSrc(location.search), inAppBrowser: false, record: loadRecord() });
+const device = deviceType(navigator.userAgent);
+let state = initialState({ src: parseSrc(location.search), inAppBrowser: isInAppBrowser(navigator.userAgent), record: loadRecord() });
 let game = null;
 let audio = null;
 
 const ui = createScreens({
+  device,
   onLinkClick: () => {},
 });
 
@@ -114,6 +116,14 @@ $('again').addEventListener('click', () => { audio?.resume(); dispatch({ type: '
 $('retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
 $('links-retry').addEventListener('click', () => dispatch({ type: 'RETRY', now: now() }));
 $('to-links').addEventListener('click', () => dispatch({ type: 'SHOW_LINKS' }));
+// In-App-Browser: Link kopieren, damit man ihn in Safari/Chrome einfügen kann
+for (const id of ['copy-link', 'e-copy-link']) {
+  $(id).addEventListener('click', async e => {
+    const btn = e.currentTarget, url = location.href;
+    try { await navigator.clipboard.writeText(url); btn.textContent = 'Link kopiert ✓'; }
+    catch (_) { btn.textContent = url; }
+  });
+}
 
 attachInput({
   isActive: () => state.phase === 'searching' || state.phase === 'ready' || state.phase === 'punching',

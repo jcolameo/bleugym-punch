@@ -223,3 +223,74 @@ test('Unbekannte oder unpassende Events ändern den Zustand nicht', () => {
   assert.equal(reduce(s, { type: 'REPLAY', now: 1 }), s);
   assert.equal(reduce(s, { type: 'NONSENSE' }), s);
 });
+
+// ---------- Fehlerfälle und Linkseite (User Story 2) ----------
+
+const started = () => run(initialState(session), { type: 'START' });
+
+for (const kind of ['camera_denied', 'camera_failed', 'camera_unavailable']) {
+  test(`CAMERA_ERROR(${kind}) aus loading → error mit Art`, () => {
+    const s = reduce(started(), { type: 'CAMERA_ERROR', kind });
+    assert.equal(s.phase, 'error');
+    assert.equal(s.error, kind);
+  });
+}
+
+test('CAMERA_ERROR während der Suche oder im Spiel → error', () => {
+  const searching = run(started(), { type: 'CAMERA_READY', now: 0 });
+  assert.equal(reduce(searching, { type: 'CAMERA_ERROR', kind: 'camera_failed' }).phase, 'error');
+  assert.equal(reduce(readyAt(), { type: 'CAMERA_ERROR', kind: 'camera_failed' }).phase, 'error');
+});
+
+for (const kind of ['camera_denied', 'camera_failed', 'camera_unavailable', 'no_webgl', 'no_marker']) {
+  test(`error(${kind}) → SHOW_LINKS → links, Fehlerart bleibt erhalten`, () => {
+    const e = { ...reduce(started(), { type: 'CAMERA_ERROR', kind }), error: kind, phase: 'error' };
+    const s = reduce(e, { type: 'SHOW_LINKS' });
+    assert.equal(s.phase, 'links');
+    assert.equal(s.error, kind);
+  });
+}
+
+test('Linkseite ist von jedem Fehler mit genau einem Tipp erreichbar (FR-018: max. 2)', () => {
+  const e = reduce(started(), { type: 'CAMERA_ERROR', kind: 'camera_denied' });
+  assert.equal(reduce(e, { type: 'SHOW_LINKS' }).phase, 'links');
+});
+
+test('RETRY nach no_marker → wieder searching mit neuem Timeout, kein Neuladen', () => {
+  let s = run(started(), { type: 'CAMERA_READY', now: 0 }, { type: 'TICK', now: NO_MARKER_TIMEOUT_MS });
+  assert.equal(s.error, 'no_marker');
+  s = reduce(s, { type: 'RETRY', now: 20000 });
+  assert.equal(s.phase, 'searching');
+  assert.equal(s.searchingSince, 20000);
+  assert.equal(s.error, null);
+  assert.ok(!s.reload);
+});
+
+test('RETRY nach no_marker aus der Linkseite → searching', () => {
+  let s = run(started(), { type: 'CAMERA_READY', now: 0 }, { type: 'TICK', now: NO_MARKER_TIMEOUT_MS }, { type: 'SHOW_LINKS' });
+  s = reduce(s, { type: 'RETRY', now: 30000 });
+  assert.equal(s.phase, 'searching');
+});
+
+for (const kind of ['camera_denied', 'camera_failed', 'camera_unavailable', 'no_webgl']) {
+  test(`RETRY nach ${kind} (auch aus der Linkseite) → Neuladen`, () => {
+    const e = reduce(started(), { type: 'CAMERA_ERROR', kind });
+    assert.equal(reduce(e, { type: 'RETRY', now: 1 }).reload, true);
+    assert.equal(reduce(reduce(e, { type: 'SHOW_LINKS' }), { type: 'RETRY', now: 1 }).reload, true);
+  });
+}
+
+test('Im Fehlerzustand werden Spiel-Events ignoriert', () => {
+  const e = reduce(started(), { type: 'CAMERA_ERROR', kind: 'camera_denied' });
+  for (const ev of [{ type: 'SWIPE', power: 500, side: 'left', now: 1 }, { type: 'IMPACT', now: 1 }, { type: 'TAP' }, { type: 'TICK', now: 99999 }, { type: 'REPLAY', now: 1 }]) {
+    assert.equal(reduce(e, ev), e, ev.type);
+  }
+});
+
+test('Kein no_marker-Timeout, solange eine Runde läuft (Runde endet regulär)', () => {
+  let s = punch(readyAt(1000), 300, 1100);
+  s = run(s, { type: 'MARKER_LOST', now: 1300 }, { type: 'TICK', now: 1300 + MARKER_GRACE_MS + 1 });
+  assert.equal(s.phase, 'searching');
+  s = reduce(s, { type: 'TICK', now: 1300 + MARKER_GRACE_MS + 1 + NO_MARKER_TIMEOUT_MS - 2000 });
+  assert.notEqual(s.phase, 'error');
+});

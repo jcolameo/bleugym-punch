@@ -13,19 +13,28 @@ const NOTICES = {
   swipe: 'Nach oben wischen',
 };
 
+// Texte je Gerät (ios/android/other); nie technische Fehlernamen zeigen (FR-019)
+const DENIED = {
+  ios: 'Tippe in Safari links in der Adressleiste auf das Seiten-Symbol (aA) → Website-Einstellungen → Kamera → „Erlauben". '
+    + 'Oder: Einstellungen → Apps → Safari → Kamera → „Fragen". Danach „Nochmal versuchen".',
+  android: 'Tippe in Chrome links in der Adressleiste auf das Symbol → Berechtigungen → Kamera → „Zulassen". Danach „Nochmal versuchen".',
+  other: 'Erlaube den Kamerazugriff für diese Seite in den Browser-Einstellungen. Danach „Nochmal versuchen".',
+};
+
 const ERRORS = {
   camera_denied: {
     title: 'Kamera blockiert',
-    text: 'Erlaube die Kamera für diese Seite. iPhone: Einstellungen → Apps → Safari → Kamera → „Erlauben". '
-      + 'Android: Schloss-Symbol in der Adresszeile → Berechtigungen → Kamera.',
+    text: d => DENIED[d] || DENIED.other,
   },
   camera_failed: {
     title: 'Kamera startet nicht',
-    text: 'Schliesse andere Apps, die die Kamera nutzen. Bist du in Instagram oder einer anderen App, öffne den Link im Browser.',
+    text: 'Schliesse andere Apps, die die Kamera nutzen, und versuch es nochmal.',
+    inApp: 'Du bist in einer App (z. B. Instagram) – dort ist die Kamera oft gesperrt. Öffne den Link im Browser: ⋯ → Im Browser öffnen.',
   },
   camera_unavailable: {
     title: 'Keine Kamera verfügbar',
     text: 'Öffne den Link in Safari (iPhone) oder Chrome (Android).',
+    inApp: 'Du bist in einer App (z. B. Instagram). Öffne den Link im Browser: ⋯ → Im Browser öffnen.',
   },
   no_webgl: {
     title: 'Kein 3D möglich',
@@ -39,7 +48,7 @@ const ERRORS = {
 
 const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function createScreens({ onLinkClick }) {
+export function createScreens({ onLinkClick, device = 'other' }) {
   // Links an genau einer Stelle definiert (config.js), hier in beide Listen gerendert
   for (const nav of document.querySelectorAll('.links')) {
     const from = nav.closest('section').id === 'result' ? 'result' : 'links';
@@ -70,6 +79,9 @@ export function createScreens({ onLinkClick }) {
     const active = SCREEN_OF[s.phase] || null;
     for (const id of Object.values(SCREEN_OF)) $(id).hidden = id !== active;
 
+    // In-App-Hinweis auf dem Startscreen (weitermachen bleibt möglich)
+    $('inapp').hidden = !(s.phase === 'intro' && s.session.inAppBrowser);
+
     // HUD
     const ar = AR_PHASES.has(s.phase);
     $('top').hidden = !ar;
@@ -89,8 +101,10 @@ export function createScreens({ onLinkClick }) {
 
     if (s.phase === 'error') {
       const e = ERRORS[s.error] || ERRORS.camera_failed;
+      const inApp = s.session.inAppBrowser && e.inApp;
       $('e-title').textContent = e.title;
-      $('e-text').textContent = e.text;
+      $('e-text').textContent = inApp ? e.inApp : (typeof e.text === 'function' ? e.text(device) : e.text);
+      $('e-copy-link').hidden = !inApp;
     }
 
     // Fokus für Screenreader/Tastatur beim Wechsel auf einen Screen
